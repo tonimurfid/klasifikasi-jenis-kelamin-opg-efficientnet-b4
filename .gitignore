@@ -1,0 +1,7 @@
+# Raw and generated radiograph datasets are stored outside Git history.
+dataset/
+dataset_cleaned/
+
+# Local Python artifacts.
+__pycache__/
+*.py[cod]
