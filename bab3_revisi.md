@@ -3,7 +3,7 @@
 
 ## 3.1 Tipe Penelitian
 
-Penelitian ini merupakan penelitian kuantitatif eksperimental dengan pendekatan komputasional. Eksperimen dilakukan untuk mengukur kemampuan EfficientNet-B4 dalam mengklasifikasikan jenis kelamin biologis berdasarkan radiograf panoramik gigi dewasa. Variabel perlakuan utama berupa konfigurasi *hyperparameter*, yaitu konfigurasi *baseline* dan konfigurasi hasil *hyperparameter tuning*. Sumber data pelatihan, yaitu FKG UB, IIUM, dan gabungan keduanya, digunakan sebagai faktor eksperimen tambahan untuk menilai performa internal, pooled, dan *cross-cohort*.
+Penelitian ini merupakan penelitian kuantitatif eksperimental dengan pendekatan komputasional. Eksperimen dilakukan untuk mengukur kemampuan EfficientNet-B4 dalam mengklasifikasikan jenis kelamin biologis berdasarkan radiograf panoramik gigi dewasa. Variabel perlakuan utama berupa konfigurasi *hyperparameter*, yaitu konfigurasi *baseline* dan konfigurasi hasil *hyperparameter tuning*. Sumber data pelatihan, yaitu Fakultas Kedokteran Gigi Universitas Brawijaya (FKG UB), Kulliyyah of Dentistry, International Islamic University Malaysia (IIUM), dan gabungan keduanya, digunakan sebagai faktor eksperimen tambahan untuk menilai performa internal, pooled, dan *cross-cohort*.
 
 Penelitian tidak bertujuan membangun arsitektur CNN baru. Arsitektur EfficientNet-B4 dipertahankan pada seluruh eksperimen agar perbandingan berfokus pada pengaruh tuning dan sumber data. Hasil diukur menggunakan metrik klasifikasi, variasi antar-*random seed*, perubahan performa lintas sumber, analisis kesalahan, dan Grad-CAM. Evaluasi *cross-cohort* ditempatkan sebagai analisis tambahan dan tidak digunakan untuk membuat kesimpulan kausal mengenai etnis, populasi, perangkat, atau institusi.
 
