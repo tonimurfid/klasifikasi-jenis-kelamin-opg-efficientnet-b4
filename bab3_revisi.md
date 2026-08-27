@@ -15,11 +15,11 @@ Penelitian akan dilaksanakan melalui lima tahap utama, yaitu studi literatur, pe
 flowchart LR
     A[Studi Literatur] --> B[Perancangan Model]
     B --> C[Implementasi]
-    C --> D[Pengujian dan Analisis]
-    D --> E[Kesimpulan dan Saran]
+    C --> D[Pengujian dan Analisis Hasil]
+    D --> E[Pembentukan Kesimpulan dan Saran]
 ```
 
-**Gambar 3.1 Metodologi penelitian**
+**Gambar 3.1 Metodologi Penelitian**
 
 ### 3.2.1 Studi Literatur
 
@@ -39,13 +39,13 @@ Tahap implementasi menerjemahkan rancangan ke dalam pipeline komputasional mengg
 
 Pengendalian *random seed* diterapkan pada proses pembagian data, generator data, augmentasi, inisialisasi model, dan komponen komputasi lain sejauh didukung oleh lingkungan. Implementasi juga memastikan bahwa data uji tidak digunakan dalam pelatihan atau pemilihan model.
 
-### 3.2.4 Pengujian dan Analisis
+### 3.2.4 Pengujian dan Analisis Hasil
 
 Pengujian utama akan dilakukan pada data uji internal FKG UB, internal IIUM, dan data uji gabungan. Model gabungan juga akan dievaluasi secara terpisah pada bagian FKG UB dan IIUM agar performa agregat tidak menutupi perbedaan per sumber. Sebagai analisis tambahan, model FKG UB akan diuji pada data uji IIUM dan model IIUM akan diuji pada data uji FKG UB tanpa pelatihan atau adaptasi tambahan pada target.
 
 Hasil setiap konfigurasi akan dianalisis menggunakan *balanced accuracy* sebagai metrik utama. Metrik pendukung, variasi tiga *seed*, interval kepercayaan, *transfer gap*, *confusion matrix*, dan kasus kesalahan juga akan dianalisis. Grad-CAM akan dibuat pada sampel yang dipilih melalui aturan tetap untuk membandingkan pola saliency konfigurasi *baseline* dan hasil tuning.
 
-### 3.2.5 Kesimpulan dan Saran
+### 3.2.5 Pembentukan Kesimpulan dan Saran
 
 Kesimpulan akan dibentuk dengan menghubungkan hasil eksperimen terhadap setiap rumusan masalah. Kesimpulan tidak hanya mempertimbangkan nilai metrik tertinggi, tetapi juga konsistensi antar-*seed*, perbedaan per *cohort*, interval ketidakpastian, dan pola kesalahan. Klaim akan dibatasi pada dataset dan skenario yang benar-benar diuji.
 
