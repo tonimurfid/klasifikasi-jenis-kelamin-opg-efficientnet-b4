@@ -79,20 +79,21 @@ Setelah praproses, data dibagi secara terstratifikasi berdasarkan label menjadi 
 
 ### 3.5.2 Perancangan Model
 
-Model yang dirancang menggunakan EfficientNet-B4 dengan bobot pralatih ImageNet (Tan & Le, 2019). EfficientNet-B4 dipilih karena menggunakan pendekatan compound scaling yang menyeimbangkan kedalaman, lebar, dan resolusi jaringan. Rancangan model terdiri atas beberapa komponen utama, yaitu:
+Model yang akan dirancang menggunakan lima komponen inti yang membentuk kerangka klasifikasi jenis kelamin berdasarkan radiograf panoramik gigi dewasa. Setiap komponen dirancang untuk saling melengkapi dalam mengubah citra OPG menjadi prediksi kelas perempuan atau laki-laki melalui proses praproses, ekstraksi fitur, klasifikasi biner, dan optimisasi model. Uraian singkat tiap komponen dapat dilihat di bawah ini, yaitu:
 
-1. **Backbone EfficientNet-B4:** menerima citra berukuran 380 × 380 piksel dan mengekstraksi representasi fitur dari radiograf panoramik.
-2. **Classification head:** lapisan klasifikasi bawaan diganti dengan lapisan keluaran biner untuk membedakan kelas perempuan dan laki-laki.
-3. **Transfer learning dan fine-tuning:** bobot ImageNet digunakan sebagai inisialisasi, kemudian backbone disesuaikan menggunakan data OPG penelitian.
-4. **Fungsi loss dan optimizer:** pelatihan menggunakan binary cross-entropy dan optimizer Adam dengan learning rate awal 1 × 10⁻⁴.
+1. **Input dan praproses citra:** komponen ini menerima citra OPG yang telah melalui pemeriksaan kualitas, penyesuaian area, padding, perubahan ukuran menjadi 380 × 380 piksel, replikasi grayscale menjadi tiga kanal, dan normalisasi. Augmentasi ringan hanya diterapkan pada data pelatihan.
+2. ***Feature extractor* atau *backbone* EfficientNet-B4:** komponen ini menggunakan bobot pralatih ImageNet untuk mengekstraksi representasi fitur dari citra OPG. EfficientNet-B4 dipilih karena menggunakan pendekatan *compound scaling* yang menyeimbangkan kedalaman, lebar, dan resolusi jaringan (Tan & Le, 2019).
+3. ***Classification head*:** lapisan klasifikasi bawaan EfficientNet-B4 diganti dengan lapisan keluaran biner yang memetakan fitur hasil ekstraksi ke dalam dua kelas, yaitu perempuan dan laki-laki. Seluruh *backbone* direncanakan untuk disesuaikan melalui proses *fine-tuning* pada data penelitian.
+4. **Keluaran probabilitas dan fungsi *loss*:** keluaran lapisan klasifikasi diubah menjadi probabilitas menggunakan fungsi sigmoid. Nilai prediksi tersebut digunakan untuk menghitung *binary cross-entropy* sebagai fungsi *loss* selama pelatihan.
+5. **Optimisasi dan pengendalian pelatihan:** pembaruan parameter dilakukan menggunakan optimizer Adam dengan *learning rate* awal 1 × 10⁻⁴. *Random seed* ditetapkan dan dicatat untuk pembagian data serta komponen acak lain agar proses pelatihan dapat diulang dan dibandingkan.
 
-Untuk keluaran probabilitas jenis kelamin, model menghasilkan nilai prediksi \(\hat{y}_i\) melalui fungsi sigmoid. Nilai loss dihitung menggunakan binary cross-entropy sebagai berikut:
+Untuk keluaran probabilitas jenis kelamin, model menghasilkan nilai prediksi \(\hat{y}_i\) melalui fungsi sigmoid. Nilai *loss* dihitung menggunakan *binary cross-entropy* sebagai berikut:
 
 $$
 \mathcal{L}_{BCE}=-\frac{1}{N}\sum_{i=1}^{N}\left[y_i\log(\hat{y}_i)+(1-y_i)\log(1-\hat{y}_i)\right].
 $$
 
-Konfigurasi arsitektur, ukuran input, fungsi loss, optimizer, learning rate, pembagian data, dan aturan pemilihan model ditetapkan sebelum pengujian. Tidak dilakukan perubahan konfigurasi berdasarkan hasil data uji. Setiap konfigurasi pelatihan dan random seed dicatat untuk mendukung reproduktibilitas.
+Kelima komponen tersebut bekerja secara berurutan. Input dan praproses menyiapkan citra yang konsisten, *backbone* mengekstraksi fitur visual, *classification head* memetakan fitur ke kelas keluaran, fungsi sigmoid dan *binary cross-entropy* mengatur pembelajaran klasifikasi, sedangkan Adam dan *random seed* membantu menjaga proses optimisasi serta keterulangan eksperimen. Distribusi kelas dipertahankan sesuai kondisi dataset tanpa menerapkan *oversampling*, *undersampling*, SMOTE, atau pembobotan kelas pada fungsi *loss*.
 
 ### 3.5.3 Skenario Pengujian Model
 
