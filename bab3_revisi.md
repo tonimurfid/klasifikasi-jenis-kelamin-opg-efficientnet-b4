@@ -9,30 +9,17 @@ Penelitian tidak bertujuan membangun arsitektur CNN baru. Arsitektur EfficientNe
 
 ## 3.2 Tahapan Penelitian
 
-Penelitian akan dilaksanakan melalui empat tahap utama, yaitu studi literatur, perancangan dan implementasi model, pengujian dan analisis hasil, serta pembentukan kesimpulan dan saran. Alur penelitian ditunjukkan pada Gambar 3.1.
+Penelitian akan dilaksanakan melalui lima tahap utama, yaitu studi literatur, perancangan model, implementasi, pengujian dan analisis, serta pembentukan kesimpulan dan saran. Alur penelitian ditunjukkan pada Gambar 3.1.
 
 ```mermaid
-flowchart TD
-    A[Studi literatur dan penetapan rancangan] --> B[Pengumpulan metadata dan audit dataset]
-    B --> C{Kriteria usia ≥ 18,0 tahun<br/>label valid dan citra layak}
-    C -- Tidak memenuhi --> D[Eksklusi dan pencatatan alasan]
-    C -- Memenuhi --> E[Deduplikasi dan fixed stratified split per cohort]
-    E --> F[Praproses deterministik]
-    F --> G1[Data FKG UB]
-    F --> G2[Data IIUM]
-    F --> G3[Data gabungan]
-    G1 --> H[EfficientNet-B4 baseline dan tuned]
-    G2 --> H
-    G3 --> H
-    H --> I[Pelatihan akhir dengan seed 42, 123, dan 2026]
-    I --> J1[Evaluasi internal dan pooled]
-    I --> J2[Evaluasi tambahan cross-cohort]
-    J1 --> K[Metrik, bootstrap, analisis error, dan Grad-CAM]
-    J2 --> K
-    K --> L[Kesimpulan dan saran]
+flowchart LR
+    A[Studi Literatur] --> B[Perancangan Model]
+    B --> C[Implementasi]
+    C --> D[Pengujian dan Analisis]
+    D --> E[Kesimpulan dan Saran]
 ```
 
-**Gambar 3.1 Tahapan penelitian**
+**Gambar 3.1 Metodologi penelitian**
 
 ### 3.2.1 Studi Literatur
 
@@ -40,19 +27,25 @@ Studi literatur akan dilakukan untuk membangun landasan penelitian mengenai radi
 
 Hasil studi literatur digunakan untuk menentukan pertanyaan penelitian, variabel eksperimen, fungsi *loss*, metrik utama, ruang pencarian *hyperparameter*, dan skenario pengujian sebelum data uji dievaluasi. Dengan demikian, keputusan metodologis tidak dibuat setelah melihat hasil akhir.
 
-### 3.2.2 Perancangan dan Implementasi Model
+### 3.2.2 Perancangan Model
 
-Tahap ini akan mencakup audit dataset, penerapan kriteria inklusi dan eksklusi, pemeriksaan duplikasi, pembagian data, penyusunan pipeline praproses, dan implementasi EfficientNet-B4 menggunakan PyTorch. Dua konfigurasi akan dibangun pada arsitektur yang sama. Konfigurasi pertama adalah *baseline* dengan *hyperparameter* yang ditetapkan sebelumnya. Konfigurasi kedua diperoleh melalui 15 *trial* Optuna pada setiap rezim data.
+Tahap perancangan model mencakup penetapan arsitektur EfficientNet-B4, rancangan kepala klasifikasi biner, fungsi *loss*, optimizer, ukuran masukan, augmentasi, pembagian data, serta metrik evaluasi. Rancangan juga menetapkan tiga rezim data, yaitu FKG UB, IIUM, dan gabungan keduanya, serta skenario pengujian internal dan *cross-population*.
 
-Konfigurasi terbaik akan dipilih menggunakan *balanced accuracy* data validasi. Setelah konfigurasi dikunci, model *baseline* dan hasil tuning akan dilatih ulang menggunakan tiga *random seed*. Seluruh konfigurasi, versi perangkat lunak, *seed*, dan status setiap percobaan akan dicatat pada log eksperimen.
+Perancangan dilakukan sebelum pelatihan agar keputusan mengenai arsitektur, praproses, *hyperparameter*, *random seed*, dan aturan evaluasi tidak dipengaruhi oleh hasil pengujian. Rancangan model, aliran data, dan konfigurasi eksperimen akan didokumentasikan agar dapat direproduksi.
 
-### 3.2.3 Pengujian dan Analisis Hasil
+### 3.2.3 Implementasi
+
+Tahap implementasi menerjemahkan rancangan ke dalam pipeline komputasional menggunakan Python dan PyTorch. Implementasi meliputi audit metadata dan citra, pembuatan pembagian data tetap, praproses serta augmentasi, pemuatan bobot pralatih, pembangunan kepala klasifikasi, pelatihan model, penyimpanan *checkpoint*, dan pencatatan log eksperimen.
+
+Pengendalian *random seed* diterapkan pada proses pembagian data, generator data, augmentasi, inisialisasi model, dan komponen komputasi lain sejauh didukung oleh lingkungan. Implementasi juga memastikan bahwa data uji tidak digunakan dalam pelatihan atau pemilihan model.
+
+### 3.2.4 Pengujian dan Analisis
 
 Pengujian utama akan dilakukan pada data uji internal FKG UB, internal IIUM, dan data uji gabungan. Model gabungan juga akan dievaluasi secara terpisah pada bagian FKG UB dan IIUM agar performa agregat tidak menutupi perbedaan per sumber. Sebagai analisis tambahan, model FKG UB akan diuji pada data uji IIUM dan model IIUM akan diuji pada data uji FKG UB tanpa pelatihan atau adaptasi tambahan pada target.
 
 Hasil setiap konfigurasi akan dianalisis menggunakan *balanced accuracy* sebagai metrik utama. Metrik pendukung, variasi tiga *seed*, interval kepercayaan, *transfer gap*, *confusion matrix*, dan kasus kesalahan juga akan dianalisis. Grad-CAM akan dibuat pada sampel yang dipilih melalui aturan tetap untuk membandingkan pola saliency konfigurasi *baseline* dan hasil tuning.
 
-### 3.2.4 Pembentukan Kesimpulan dan Saran
+### 3.2.5 Kesimpulan dan Saran
 
 Kesimpulan akan dibentuk dengan menghubungkan hasil eksperimen terhadap setiap rumusan masalah. Kesimpulan tidak hanya mempertimbangkan nilai metrik tertinggi, tetapi juga konsistensi antar-*seed*, perbedaan per *cohort*, interval ketidakpastian, dan pola kesalahan. Klaim akan dibatasi pada dataset dan skenario yang benar-benar diuji.
 
@@ -196,9 +189,15 @@ Konfigurasi *baseline* dan ruang pencarian tuning ditunjukkan pada Tabel 3.3.
 
 Optuna akan dijalankan sebanyak 15 *trial* secara terpisah untuk rezim FKG UB, IIUM, dan gabungan sehingga diperoleh satu konfigurasi tuned untuk masing-masing rezim (Akiba et al., 2019). Tuning menggunakan *sampler* TPE dengan *seed* 42. Setiap *trial* hanya menggunakan subset pelatihan dan validasi rezim yang bersangkutan. Jika terjadi kehabisan memori, *trial* akan dihentikan, ditandai gagal atau *pruned*, dan tidak diganti dengan perubahan konfigurasi yang tidak tercatat.
 
+### 3.5.3 Implementasi
+
+Rancangan yang telah ditetapkan akan diimplementasikan sebagai pipeline yang terdiri atas modul audit data, *Dataset* dan *DataLoader*, transformasi citra, model EfficientNet-B4, pelatihan, evaluasi, dan penyimpanan keluaran. Metadata `source_id`, label, usia, dan subset data akan dipertahankan pada setiap keluaran agar hasil eksperimen dapat ditelusuri kembali ke sumbernya.
+
+Setiap pelatihan akan menyimpan konfigurasi model, *random seed*, nilai *loss*, metrik validasi, *checkpoint* terbaik, durasi, dan perangkat komputasi. Implementasi tidak akan mencampur folder data gabungan dengan folder FKG UB dan IIUM dalam satu rezim, karena folder gabungan merupakan penyatuan fisik dari kedua sumber.
+
 Setelah konfigurasi terbaik ditetapkan, *baseline* dan konfigurasi tuned akan dilatih ulang menggunakan *seed* 42, 123, dan 2026. *Seed* diterapkan pada generator Python, NumPy, PyTorch, CUDA, urutan *DataLoader*, dan augmentasi acak sejauh didukung lingkungan komputasi. Opsi deterministik akan diaktifkan apabila tidak menyebabkan operasi utama gagal. Keterbatasan determinisme pada GPU tetap akan dicatat. Pengulangan tersebut digunakan untuk memperhitungkan variasi eksperimen pembelajaran mesin (Bouthillier et al., 2021). Dengan tiga rezim data, dua konfigurasi, dan tiga *seed*, terdapat 18 pelatihan akhir di luar 45 *trial* tuning.
 
-### 3.5.3 Skenario Pengujian Model
+### 3.5.4 Skenario Pengujian Model
 
 Setiap model yang telah dilatih akan dievaluasi menggunakan matriks pada Tabel 3.4. Skenario S1, S3, dan S5 merupakan evaluasi utama. S6 dan S7 merupakan pemecahan hasil model gabungan per *cohort*. S2 dan S4 merupakan analisis tambahan *cross-cohort*.
 
@@ -218,7 +217,7 @@ Konfigurasi *baseline* dan tuned pada rezim yang sama akan menggunakan daftar da
 
 Kelas prediksi ditentukan melalui `argmax` terhadap dua logit. Data validasi digunakan untuk pemilihan *checkpoint*, tetapi tidak digunakan untuk mengubah ambang khusus setelah model selesai. Skor kontinu kelas laki-laki digunakan untuk membentuk kurva ROC dan *precision-recall*.
 
-### 3.5.4 Evaluasi Hasil
+### 3.5.5 Evaluasi Hasil
 
 Metrik utama penelitian adalah *balanced accuracy*. Metrik pendukung terdiri atas AUROC, AUPRC, *accuracy*, *precision*, *sensitivity*, *specificity*, F1-*score*, metrik per kelas, dan *confusion matrix*. Hasil setiap skenario akan dilaporkan untuk masing-masing *seed* serta diringkas sebagai rerata dan simpangan baku tiga *seed*.
 
