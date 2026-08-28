@@ -1,7 +1,7 @@
 # BAB 2
 # LANDASAN KEPUSTAKAAN
 
-Bab ini menyajikan landasan kepustakaan yang mendukung klasifikasi jenis kelamin biologis berdasarkan radiograf panoramik gigi dewasa. Pembahasan diawali dengan penelitian terdahulu untuk menunjukkan posisi penelitian, kemudian bergerak dari teori radiograf panoramik, klasifikasi jenis kelamin, pembelajaran mendalam, dan EfficientNet-B4 hingga teori praproses, evaluasi *cross-population*, serta Grad-CAM. Susunan ini membentuk dasar konseptual bagi metodologi pada Bab 3.
+Bab ini menyajikan landasan kepustakaan yang mendukung klasifikasi jenis kelamin biologis berdasarkan radiograf panoramik gigi dewasa. Pembahasan diawali dengan penelitian terdahulu untuk menunjukkan posisi penelitian, kemudian bergerak dari teori radiograf panoramik, klasifikasi jenis kelamin, pembelajaran mendalam, dan EfficientNet-B4 hingga teori praproses, evaluasi lintas sumber (*cross-population*), serta Grad-CAM. Istilah *cross-population* digunakan secara operasional untuk menyebut pengujian antar dua sumber data dalam penelitian ini dan bukan untuk menyimpulkan perbedaan populasi secara kausal. Susunan tersebut membentuk dasar konseptual bagi metodologi pada Bab 3.
 
 ## 2.1 Penelitian Terdahulu
 
@@ -12,22 +12,22 @@ Penelitian mengenai estimasi jenis kelamin dari radiograf panoramik telah dilaku
 | Penelitian | Data atau populasi | Metode | Temuan utama | Relevansi dan batas bagi penelitian ini |
 |---|---|---|---|---|
 | Franco et al. (2022) | 4.003 radiograf panoramik usia 6–22,9 tahun | CNN dari awal dan *transfer learning* | *Transfer learning* menunjukkan kinerja yang lebih baik pada konfigurasi yang diuji; usia memengaruhi performa. | Mendukung penggunaan bobot pralatih, tetapi sampel tidak khusus dewasa. |
-| Ciconelle et al. (2023) | 207.946 radiograf panoramik dari 15 pusat klinis dan beberapa perangkat | CNN dan ResNet | Performa dipengaruhi model, usia, jenis kelamin, dentisi, resolusi, dan perangkat. | Menunjukkan pentingnya audit data dan pengujian pada sumber yang berbeda. |
+| Ciconelle et al. (2023) | 207.946 radiograf panoramik dari 15 pusat klinis dan empat perangkat | CNN dan ResNet | Performa dipengaruhi model, usia, jenis kelamin, dentisi, resolusi, dan perangkat. | Menunjukkan pentingnya audit data dan pengujian pada sumber yang berbeda. |
 | Hougaz et al. (2023) | Radiograf panoramik dental pada dataset publik | Perbandingan EfficientNetV2-Large dan EfficientNet-B0 | Varian EfficientNet dapat digunakan untuk estimasi jenis kelamin. | EfficientNet bukan kebaruan arsitektur; EfficientNet-B4 perlu diuji pada konteks data penelitian ini. |
 | Park et al. (2024) | 13.200 OPG populasi Korea | Jaringan multitugas dengan *backbone* EfficientNet-B3 | Model mengestimasi jenis kelamin dan usia dari OPG. | Berbeda pada tugas, arsitektur, sumber data, dan populasi penelitian. |
-| Hirunchavarod et al. (2024) | Radiograf panoramik untuk estimasi usia dan jenis kelamin | Model multitugas dan analisis interpretabilitas | Menunjukkan kelayakan analisis usia-jenis kelamin serta visualisasi interpretatif pada OPG. | Mendukung penggunaan Grad-CAM secara eksploratif, bukan sebagai bukti kausal. |
+| Hirunchavaro et al. (2024) | Radiograf panoramik untuk estimasi usia dan jenis kelamin | Model multitugas dengan komponen pemahaman visual | Menunjukkan kelayakan estimasi usia-jenis kelamin serta visualisasi interpretatif pada OPG. | Mendukung penggunaan Grad-CAM secara eksploratif, bukan sebagai bukti kausal. |
 | Kim et al. (2025) | 2.067 OPG usia 3–89 tahun | Jaringan multitugas berbasis VGG dan perbandingan dengan prediksi manusia | Estimasi jenis kelamin dapat dilakukan dari OPG pada rentang usia luas. | Menjadi konteks terkini, tetapi data tidak khusus dewasa dan tidak menggunakan EfficientNet-B4. |
 | Yu et al. (2022) | *Systematic review* algoritme *deep learning* radiologi | Tinjauan validasi eksternal | Performa model dapat berubah ketika diuji pada data dari sumber lain. | Menjadi dasar evaluasi internal dan *cross-population* tanpa klaim generalisasi berlebihan. |
 
 Studi-studi tersebut menunjukkan bahwa citra radiograf panoramik mengandung pola yang dapat dipelajari untuk klasifikasi jenis kelamin. Namun, hasilnya dipengaruhi oleh perbedaan rentang usia, komposisi kelas, perangkat akuisisi, kualitas citra, ukuran data, dan rancangan evaluasi. Angka performa yang dilaporkan oleh satu studi karena itu tidak dapat dipindahkan secara langsung ke dataset lain dengan karakteristik yang berbeda. Oleh karena itu, penelitian ini tidak memosisikan EfficientNet-B4 sebagai arsitektur baru atau arsitektur terbaik secara umum.
 
-Posisi penelitian ini terletak pada penerapan EfficientNet-B4 untuk klasifikasi jenis kelamin biologis pada OPG dewasa berusia lebih dari atau sama dengan 18,0 tahun, menggunakan data dari Fakultas Kedokteran Gigi Universitas Brawijaya (FKG UB) dan Kulliyyah of Dentistry, International Islamic University Malaysia (IIUM). Performa dievaluasi pada pengujian internal, data gabungan, dan *cross-population* dua arah agar perubahan performa pada sumber data yang berbeda dapat dideskripsikan. Grad-CAM digunakan untuk membantu interpretasi visual prediksi dan untuk memeriksa kemungkinan fokus pada area nonanatomi. Akan tetapi, *heatmap* tidak digunakan untuk menetapkan hubungan biologis atau kausal secara definitif.
+Berdasarkan studi pada Tabel 2.1, kombinasi OPG dewasa berusia lebih dari atau sama dengan 18,0 tahun, EfficientNet-B4 sebagai model klasifikasi biner, dua sumber data FKG UB–IIUM, serta evaluasi internal, gabungan, dan lintas sumber dua arah belum dibahas secara langsung dalam satu rancangan yang sama. Pernyataan tersebut merupakan gap yang terbatas pada cakupan studi yang ditelaah dan tidak dimaksudkan sebagai klaim bahwa pendekatan serupa belum pernah dilakukan secara global. Oleh karena itu, penelitian ini menerapkan EfficientNet-B4 pada data Fakultas Kedokteran Gigi Universitas Brawijaya (FKG UB) dan Kulliyyah of Dentistry, International Islamic University Malaysia (IIUM) untuk mendeskripsikan performa pada skenario tersebut. Grad-CAM digunakan untuk membantu interpretasi visual prediksi dan untuk memeriksa kemungkinan fokus pada area nonanatomi, tetapi *heatmap* tidak digunakan untuk menetapkan hubungan biologis atau kausal secara definitif.
 
 ## 2.2 Radiograf Panoramik Gigi
 
-Radiograf panoramik gigi atau *orthopantomogram* (OPG) merupakan citra radiografi ekstraoral yang memperlihatkan gigi, mandibula, maksila, sendi temporomandibular, sinus maksilaris, dan sebagian struktur kraniofasial dalam satu bidang pandang. Dibandingkan radiograf intraoral, OPG memiliki cakupan anatomi yang lebih luas sehingga dapat memberikan informasi global mengenai area dentomaksilofasial. Cakupan tersebut memungkinkan model menerima pola pada gigi dan struktur pendukungnya secara bersamaan. Karakteristik ini mendukung penggunaan OPG sebagai masukan model klasifikasi citra dalam penelitian.
+Radiograf panoramik gigi atau *orthopantomogram* (OPG) merupakan citra radiografi ekstraoral yang memperlihatkan gigi, mandibula, maksila, sendi temporomandibular, sinus maksilaris, dan sebagian struktur kraniofasial dalam satu bidang pandang (Rondon et al., 2014). Dibandingkan radiograf intraoral, OPG memiliki cakupan anatomi yang lebih luas sehingga dapat memberikan informasi global mengenai area dentomaksilofasial. Cakupan tersebut memungkinkan model menerima pola pada gigi dan struktur pendukungnya secara bersamaan. Karakteristik ini mendukung penggunaan OPG sebagai masukan model klasifikasi citra dalam penelitian.
 
-Pembentukan OPG melibatkan pergerakan sumber sinar-X dan reseptor mengelilingi kepala pasien. Proses tersebut dapat menghasilkan pembesaran, distorsi, *ghost image*, *blur*, dan ketidaktajaman apabila posisi atau pergerakan pasien tidak sesuai. Variasi perangkat, protokol akuisisi, resolusi, kontras, dan pemrosesan pascaakuisisi dapat membentuk karakteristik visual yang berbeda. Dalam pembelajaran mesin, karakteristik tersebut berpotensi dipelajari sebagai jalan pintas (*shortcut*) apabila berkorelasi dengan label atau sumber data. Oleh sebab itu, audit citra dan pengujian pada sumber data yang berbeda menjadi bagian penting dalam rancangan penelitian.
+Pembentukan OPG melibatkan pergerakan sumber sinar-X dan reseptor mengelilingi kepala pasien. Posisi atau pergerakan pasien yang tidak sesuai dapat menghasilkan pembesaran, distorsi, *ghost image*, *blur*, dan ketidaktajaman pada citra (Rondon et al., 2014). Variasi perangkat, resolusi, dan karakteristik data juga dapat memengaruhi performa model; Ciconelle et al. (2023) melaporkan bahwa resolusi citra merupakan salah satu faktor yang berpengaruh dalam klasifikasi jenis kelamin. Dalam penelitian ini, karakteristik tersebut diperlakukan sebagai kemungkinan perbedaan antar-sumber yang perlu diaudit, bukan sebagai informasi biologis yang diasumsikan relevan. Oleh sebab itu, audit citra dan pengujian pada sumber data yang berbeda menjadi bagian penting dalam rancangan penelitian.
 
 OPG pada penelitian ini digunakan sebagai citra utuh. Pendekatan tersebut memungkinkan model mempelajari informasi dari gigi dan struktur di sekitarnya tanpa penentuan *region of interest* (ROI) secara manual. Konsekuensinya, model juga menerima area nonanatomi, tepi citra, penanda, dan artefak yang dapat memengaruhi prediksi. Oleh karena itu, proses audit data dan interpretasi hasil perlu memperhatikan kemungkinan model menggunakan informasi yang tidak berkaitan dengan struktur anatomis.
 
@@ -41,7 +41,7 @@ Penelitian ini menggunakan dua kelas, yaitu perempuan dan laki-laki, sesuai meta
 
 ## 2.4 Deep Learning dan Convolutional Neural Network
 
-*Deep learning* menggunakan jaringan saraf dengan banyak lapisan untuk mempelajari representasi data. Pada data citra, *convolutional neural network* (CNN) memanfaatkan operasi konvolusi untuk menghasilkan *feature map* dari pola visual yang terdapat pada citra. Lapisan awal umumnya merespons pola sederhana seperti tepi, orientasi, dan tekstur, sedangkan lapisan yang lebih dalam menggabungkan pola tersebut menjadi representasi yang lebih abstrak. Proses pembelajaran bertingkat ini membuat CNN sesuai untuk tugas klasifikasi berbasis citra radiograf.
+*Deep learning* menggunakan jaringan saraf dengan banyak lapisan untuk mempelajari representasi data. Pada data citra, *convolutional neural network* (CNN) memanfaatkan operasi konvolusi untuk menghasilkan *feature map* dari pola visual yang terdapat pada citra. Lapisan awal umumnya merespons pola sederhana seperti tepi, orientasi, dan tekstur, sedangkan lapisan yang lebih dalam menggabungkan pola tersebut menjadi representasi yang lebih abstrak. Proses pembelajaran bertingkat ini membuat CNN sesuai untuk tugas klasifikasi berbasis citra radiograf (Goodfellow et al., 2016).
 
 Komponen CNN dapat meliputi lapisan konvolusi, fungsi aktivasi, normalisasi, *pooling*, dan lapisan klasifikasi. Setelah melalui tahap ekstraksi, representasi fitur dipetakan oleh lapisan klasifikasi menjadi keluaran untuk tugas yang didefinisikan. Pada klasifikasi biner, keluaran tersebut diubah menjadi probabilitas melalui fungsi sigmoid. Nilai probabilitas selanjutnya digunakan untuk memprediksi salah satu dari dua kelas penelitian dan dihitung kesalahannya menggunakan fungsi *loss* yang sesuai.
 
@@ -73,69 +73,71 @@ Praproses bertujuan membentuk masukan yang konsisten tanpa mengubah informasi pe
 
 OPG umumnya memiliki bidang pandang yang lebih lebar daripada tinggi. Penyesuaian area citra dilakukan dengan aturan yang konsisten, kemudian *padding* simetris digunakan untuk mempertahankan rasio aspek sebelum citra diubah ukurannya menjadi 380 × 380 piksel. Citra *grayscale* direplikasi menjadi tiga kanal agar sesuai dengan masukan bobot ImageNet, lalu dinormalisasi menggunakan statistik yang menyertai bobot pralatih. Penggunaan aturan yang sama pada seluruh subset menjaga agar perubahan ukuran dan intensitas tidak menjadi sumber perbedaan yang tidak terkontrol.
 
-Augmentasi hanya diterapkan pada data pelatihan untuk menambah variasi yang masih realistis terhadap citra OPG. Transformasi yang digunakan dapat berupa rotasi ringan, translasi terbatas, serta perubahan *brightness* dan *contrast*. Data validasi dan pengujian hanya menerima praproses deterministik agar evaluasi dilakukan pada kondisi yang konsisten. *Horizontal flip* dan perubahan geometri besar tidak digunakan karena dapat mengubah orientasi maupun struktur anatomis secara tidak realistis. Parameter augmentasi dicatat bersama konfigurasi pelatihan agar prosesnya dapat direproduksi.
+Augmentasi hanya diterapkan pada data pelatihan untuk menambah variasi yang masih realistis terhadap citra OPG. Transformasi yang digunakan dapat berupa rotasi ringan, translasi terbatas, serta perubahan *brightness* dan *contrast*. Data validasi dan pengujian hanya menerima praproses deterministik agar evaluasi dilakukan pada kondisi yang konsisten. Sebagai keputusan desain penelitian, *horizontal flip* dan perubahan geometri besar tidak diterapkan agar orientasi kiri-kanan serta susunan visual citra sumber tidak diubah secara agresif. Parameter augmentasi dicatat bersama konfigurasi pelatihan agar prosesnya dapat direproduksi.
 
 ## 2.8 Data Leakage dan Pembagian Data
 
 *Data leakage* terjadi ketika informasi dari data validasi atau pengujian memengaruhi proses pelatihan dan pemilihan model. Pada penelitian citra medis, salah satu bentuknya adalah citra dari subjek yang sama tersebar pada subset berbeda. Bentuk lain meliputi duplikasi file, pengambilan berulang, normalisasi berdasarkan seluruh dataset, dan keputusan model yang dibuat setelah melihat data uji. Kondisi tersebut dapat menghasilkan estimasi performa yang terlalu optimistis karena model memperoleh informasi yang seharusnya tidak tersedia pada tahap pelatihan.
 
-Pemeriksaan *hash*, kemiripan visual, dan `subject_group_id` digunakan untuk mengurangi kemungkinan citra yang diduga berasal dari subjek atau kunjungan yang sama tersebar pada subset berbeda. Pembagian dilakukan secara terstratifikasi berdasarkan label dengan proporsi 70% data pelatihan, 15% data validasi, dan 15% data pengujian. *Random seed* 42 digunakan untuk membentuk pembagian tetap yang dapat direproduksi. Dengan pembagian tetap, seluruh hasil evaluasi dapat ditelusuri pada komposisi data yang sama.
+Pemeriksaan *hash* SHA-256, kemiripan visual, dan `subject_group_id` digunakan untuk menandai kemungkinan citra yang berkaitan agar tidak tersebar pada subset berbeda. `subject_group_id` diperlakukan sebagai pengelompokan konservatif lokal-sumber yang diinferensikan dari metadata sumber dan bukan sebagai pengenal pasien otoritatif yang telah diverifikasi secara independen. Karena itu, pemeriksaan tersebut mengurangi, tetapi tidak sepenuhnya meniadakan, risiko kebocoran akibat rekaman dari subjek atau kunjungan yang sama. Pembagian dilakukan secara terstratifikasi berdasarkan label dengan proporsi 70% data pelatihan, 15% data validasi, dan 15% data pengujian, menggunakan *random seed* 42 untuk membentuk pembagian tetap yang dapat direproduksi.
 
-Pembagian dilakukan pada masing-masing sumber data FKG UB dan IIUM. Dataset gabungan dibentuk dari subset FKG UB dan IIUM yang bersesuaian sehingga proporsi pembagian sumber tetap terjaga. Folder gabungan tidak dimuat bersamaan dengan kedua folder sumber pada satu skenario pelatihan karena tindakan tersebut akan menghitung observasi yang sama lebih dari satu kali. Aturan ini memastikan setiap citra hanya memiliki satu peran pada setiap skenario eksperimen.
+Pembagian dilakukan secara terpisah pada masing-masing sumber data FKG UB dan IIUM. Dataset gabungan kemudian dibentuk dengan menggabungkan subset pelatihan FKG UB dan IIUM yang bersesuaian, demikian pula untuk subset validasi dan subset pengujian. Folder gabungan tidak dimuat bersamaan dengan kedua folder sumber pada satu skenario pelatihan karena tindakan tersebut akan menghitung observasi yang sama lebih dari satu kali. Aturan ini memastikan setiap citra hanya memiliki satu peran pada setiap skenario eksperimen.
 
 ## 2.9 Binary Cross-Entropy
 
-Pada klasifikasi biner, model menghasilkan nilai prediksi $\hat{y}_i$ melalui fungsi sigmoid dengan rentang 0 hingga 1. Nilai tersebut menyatakan kecenderungan model terhadap kelas yang telah didefinisikan sebagai keluaran positif. Ketidaksesuaian antara label sebenarnya $y_i$ dan nilai prediksi dihitung menggunakan *binary cross-entropy*. Fungsi ini memberi nilai kerugian lebih besar ketika probabilitas prediksi berbeda jauh dari label sebenarnya:
+Pada klasifikasi biner, model menghasilkan nilai prediksi $\hat{y}_i$ melalui fungsi sigmoid dengan rentang 0 hingga 1. Nilai tersebut menyatakan kecenderungan model terhadap kelas yang telah didefinisikan sebagai keluaran positif. Untuk menjaga keterulangan eksperimen, label laki-laki dikodekan sebagai 1 (kelas positif) dan label perempuan sebagai 0. Pengodean ini hanya merupakan konvensi komputasional untuk fungsi *loss* dan tidak menunjukkan prioritas salah satu kelas. Ketidaksesuaian antara label sebenarnya $y_i$ dan nilai prediksi dihitung menggunakan *binary cross-entropy*. Fungsi ini memberi nilai kerugian lebih besar ketika probabilitas prediksi berbeda jauh dari label sebenarnya:
 
 $$
 \mathcal{L}_{BCE}=-\frac{1}{N}\sum_{i=1}^{N}\left[y_i\log(\hat{y}_i)+(1-y_i)\log(1-\hat{y}_i)\right].
 $$
 
-Fungsi *loss* ini digunakan bersama optimizer Adam dengan *learning rate* awal 1 × 10⁻⁴ sebagaimana rancangan pada Bab 3. Distribusi kelas dipertahankan sesuai kondisi dataset. Penelitian ini tidak menerapkan *oversampling*, *undersampling*, SMOTE, atau pembobotan kelas pada fungsi *loss*. Konsekuensinya, distribusi label dan metrik untuk kedua kelas perlu dilaporkan secara transparan.
+Fungsi *loss* ini digunakan bersama optimizer Adam dengan *learning rate* awal 1 × 10⁻⁴ sebagaimana rancangan pada Bab 3. Distribusi kelas dipertahankan sesuai kondisi dataset. Penelitian ini tidak menerapkan *oversampling*, *undersampling*, SMOTE, atau pembobotan kelas pada fungsi *loss*. Konsekuensinya, distribusi label serta metrik untuk kelas perempuan dan laki-laki perlu dilaporkan secara transparan.
 
 ## 2.10 Metrik Evaluasi
 
-Evaluasi klasifikasi menggunakan *confusion matrix* yang merangkum prediksi benar dan salah pada kedua kelas. Dari matriks tersebut dapat dihitung *accuracy*, *precision*, *recall*, dan F1-*score*. *Accuracy* menunjukkan proporsi seluruh prediksi yang benar, sehingga memberi gambaran umum mengenai kinerja model. Metrik ini tetap perlu dibaca bersama metrik lain karena proporsi kelas pada dataset tidak sama:
+Evaluasi klasifikasi menggunakan *confusion matrix* yang merangkum prediksi benar dan salah pada kedua kelas. Pada penelitian ini, baris matriks menunjukkan label sebenarnya dan kolom menunjukkan label prediksi, dengan urutan label perempuan kemudian laki-laki. Dari matriks tersebut dapat dihitung *accuracy*, *precision*, *recall*, dan F1-*score*. *Accuracy* menunjukkan proporsi seluruh prediksi yang benar, sehingga memberi gambaran umum mengenai kinerja model. Metrik ini tetap perlu dibaca bersama metrik lain karena proporsi kelas pada dataset tidak sama:
 
 $$
 Accuracy=\frac{TP+TN}{TP+TN+FP+FN}.
 $$
 
-*Precision* mengukur proporsi prediksi positif yang benar, sedangkan *recall* mengukur proporsi sampel positif yang dikenali dengan benar. Kedua metrik tersebut perlu dilaporkan bersama karena sebuah model dapat mencapai *precision* tinggi tetapi melewatkan banyak sampel positif, atau sebaliknya. Rumus *precision* dan *recall* adalah sebagai berikut:
+*Precision* mengukur proporsi prediksi positif yang benar, sedangkan *recall* mengukur proporsi sampel positif yang dikenali dengan benar. Dalam notasi rumus berikut, kelas positif merujuk pada pengodean laki-laki sebagai 1 pada fungsi sigmoid. Namun, *precision*, *recall*, dan F1-*score* tetap dilaporkan secara terpisah untuk kelas perempuan dan laki-laki agar interpretasi tidak hanya bergantung pada satu kelas positif. Rumus *precision* dan *recall* adalah sebagai berikut:
 
 $$
 Precision=\frac{TP}{TP+FP}, \qquad Recall=\frac{TP}{TP+FN}.
 $$
 
-F1-*score* menggabungkan *precision* dan *recall* melalui rerata harmonik. Nilai ini membantu merangkum keseimbangan kedua metrik ketika salah satu kelas tidak boleh diabaikan. Rumus F1-*score* adalah sebagai berikut:
+F1-*score* menggabungkan *precision* dan *recall* melalui rerata harmonik. Nilai ini membantu merangkum keseimbangan kedua metrik ketika salah satu kelas tidak boleh diabaikan. Pelaporan per kelas memungkinkan nilai F1 untuk perempuan dan laki-laki dibaca bersama tanpa menyembunyikan perbedaan kesalahan di antara keduanya. Rumus F1-*score* adalah sebagai berikut:
 
 $$
 F1=2\times\frac{Precision\times Recall}{Precision+Recall}.
 $$
 
-AUC-ROC mengukur kemampuan model membedakan kelas pada berbagai nilai ambang, sehingga tidak hanya menggambarkan hasil pada satu ambang keputusan. Metrik tersebut dibaca bersama *confusion matrix*, *accuracy*, *precision*, *recall*, dan F1-*score* agar performa pada kelas perempuan maupun laki-laki dapat ditafsirkan secara lebih lengkap. Pelaporan seluruh metrik tersebut bertujuan menunjukkan pola kesalahan model secara transparan, bukan hanya menyajikan satu nilai kinerja.
+AUC-ROC mengukur kemampuan model membedakan kelas pada berbagai nilai ambang, sehingga tidak hanya menggambarkan hasil pada satu ambang keputusan. Metrik tersebut dibaca bersama *confusion matrix*, *accuracy*, *precision*, *recall*, dan F1-*score* agar performa pada kelas perempuan maupun laki-laki dapat ditafsirkan secara lebih lengkap. Distribusi label pada setiap subset dan metrik per kelas disajikan bersama hasil utama untuk menjaga transparansi tanpa mengubah distribusi data melalui penyeimbangan kelas. Pelaporan seluruh metrik tersebut bertujuan menunjukkan pola kesalahan model secara transparan, bukan hanya menyajikan satu nilai kinerja.
 
-## 2.11 Evaluasi Internal, Gabungan, dan Cross-Population
+## 2.11 Evaluasi Internal, Gabungan, dan Lintas Sumber (*Cross-Population*)
 
-Evaluasi internal mengukur performa model pada data uji dari sumber yang sama dengan data pelatihan. Evaluasi tersebut menggambarkan kemampuan model pada distribusi yang relatif serupa, tetapi tidak menjamin performa yang sama pada sumber data lain. Yu et al. (2022) menunjukkan bahwa validasi eksternal tetap penting karena perubahan sumber data dapat memengaruhi performa algoritme *deep learning* radiologi. Oleh sebab itu, penelitian ini memisahkan evaluasi internal, gabungan, dan *cross-population* sebagai konteks pembacaan hasil yang berbeda.
+Evaluasi internal mengukur performa model pada data uji dari sumber yang sama dengan data pelatihan. Evaluasi tersebut menggambarkan kemampuan model pada distribusi yang relatif serupa, tetapi tidak menjamin performa yang sama pada sumber data lain. Dalam penelitian ini, istilah *cross-population* digunakan secara operasional untuk evaluasi lintas dua sumber data, yaitu FKG UB dan IIUM, bukan untuk mengatribusikan hasil pada etnis atau populasi tertentu. Yu et al. (2022) menunjukkan bahwa validasi eksternal tetap penting karena perubahan sumber data dapat memengaruhi performa algoritme *deep learning* radiologi. Oleh sebab itu, penelitian ini memisahkan evaluasi internal, gabungan, dan lintas sumber sebagai konteks pembacaan hasil yang berbeda.
 
-Skenario evaluasi disusun untuk membedakan kemampuan model pada sumber yang sama dan pada sumber target yang tidak digunakan selama pelatihan. Selain dua skenario internal dan satu skenario gabungan, penelitian ini menerapkan pengujian *cross-population* dalam dua arah. Matriks pelatihan dan pengujian tersebut ditunjukkan pada Tabel 2.2.
+Skenario evaluasi disusun untuk membedakan kemampuan model pada sumber yang sama dan pada sumber target yang tidak digunakan selama pelatihan. Selain dua skenario internal dan satu skenario gabungan, penelitian ini menerapkan pengujian lintas sumber dalam dua arah. Matriks pelatihan dan pengujian tersebut ditunjukkan pada Tabel 2.2.
 
 **Tabel 2.2 Matriks pelatihan dan pengujian**
 
-| Data pelatihan dan validasi | Data pengujian | Jenis analisis |
-|---|---|---|
-| FKG UB | FKG UB | Internal FKG UB |
-| IIUM | IIUM | Internal IIUM |
-| Gabungan | Gabungan | Evaluasi gabungan |
-| FKG UB | IIUM | *Cross-population* FKG UB → IIUM |
-| IIUM | FKG UB | *Cross-population* IIUM → FKG UB |
+| Skenario | Data pelatihan | Data validasi | Data pengujian | Jenis analisis |
+|---|---|---|---|---|
+| Internal FKG UB | 70% FKG UB | 15% FKG UB | 15% FKG UB | Internal FKG UB |
+| Internal IIUM | 70% IIUM | 15% IIUM | 15% IIUM | Internal IIUM |
+| Gabungan | 70% FKG UB + 70% IIUM | 15% FKG UB + 15% IIUM | 15% FKG UB + 15% IIUM | Evaluasi gabungan |
+| FKG UB → IIUM | 70% FKG UB | 15% FKG UB | 15% IIUM (subset uji tetap) | Lintas sumber FKG UB → IIUM |
+| IIUM → FKG UB | 70% IIUM | 15% IIUM | 15% FKG UB (subset uji tetap) | Lintas sumber IIUM → FKG UB |
 
-Pada skenario *cross-population*, model dilatih dan dipilih menggunakan sumber pelatihan saja, lalu diuji pada sumber target tanpa pelatihan ulang, *fine-tuning*, normalisasi ulang berdasarkan target, atau pemilihan ambang berdasarkan data uji. Perubahan performa lintas sumber dianalisis secara deskriptif dengan membandingkan metrik yang diperoleh pada tiap skenario. Perbedaan hasil tidak digunakan untuk menyimpulkan pengaruh etnis, populasi, perangkat, atau institusi secara kausal. Hasil hanya menunjukkan bagaimana model yang dikembangkan pada satu sumber bekerja ketika diterapkan pada sumber data lain dalam penelitian ini.
+Pada skenario lintas sumber, model dilatih dan dipilih hanya menggunakan subset pelatihan serta validasi dari sumber asal. Pengujian menggunakan hanya subset uji tetap sebesar 15% dari sumber target, sedangkan subset pelatihan dan validasi sumber target tidak digunakan pada pemilihan model maupun penetapan ambang. Tidak dilakukan pelatihan ulang, *fine-tuning*, normalisasi ulang berdasarkan target, atau pemilihan ambang berdasarkan data uji. Perubahan performa kemudian dianalisis secara deskriptif dengan membandingkan metrik pada tiap skenario.
+
+Perbedaan hasil lintas sumber tidak digunakan untuk menyimpulkan pengaruh etnis, populasi, perangkat, atau institusi secara kausal. Hasil hanya menunjukkan bagaimana model yang dikembangkan pada satu sumber bekerja ketika diterapkan pada subset uji sumber data lain dalam penelitian ini. Dengan batas tersebut, istilah lintas sumber digunakan sebagai istilah utama dalam pembahasan hasil, sedangkan *cross-population* dipertahankan sebagai istilah operasional sesuai rancangan penelitian.
 
 ## 2.12 Grad-CAM dan Batas Interpretasi
 
-*Gradient-weighted Class Activation Mapping* (Grad-CAM) menghasilkan peta lokasi berdasarkan gradien skor kelas terhadap *feature map* pada lapisan konvolusional (Selvaraju et al., 2017). Metode ini digunakan untuk menggambarkan area citra yang secara relatif memberi kontribusi positif terhadap kelas yang sedang dianalisis. Untuk kelas $c$ dan *feature map* $A^k$, bobot kanal dapat dihitung melalui *global average pooling* terhadap gradien:
+*Gradient-weighted Class Activation Mapping* (Grad-CAM) menghasilkan peta lokasi berdasarkan gradien skor kelas terhadap *feature map* pada lapisan konvolusional (Selvaraju et al., 2017). Pada penelitian ini, Grad-CAM diterapkan pada lapisan konvolusional terakhir EfficientNet-B4 untuk menghasilkan visualisasi bagi prediksi yang dianalisis. Metode ini digunakan untuk menggambarkan area citra yang secara relatif memberi kontribusi positif terhadap skor kelas, bukan untuk menetapkan struktur anatomi secara definitif. Untuk kelas $c$ dan *feature map* $A^k$, bobot kanal dapat dihitung melalui *global average pooling* terhadap gradien:
 
 $$
 \alpha_k^c=\frac{1}{Z}\sum_i\sum_j\frac{\partial y^c}{\partial A_{ij}^k}.
@@ -147,7 +149,7 @@ $$
 L_{Grad-CAM}^{c}=ReLU\left(\sum_k\alpha_k^c A^k\right).
 $$
 
-Peta beresolusi rendah tersebut diubah ukurannya ke dimensi citra dan ditumpangkan pada OPG untuk membentuk *heatmap*. Informasi yang dicatat meliputi citra asli, *heatmap*, citra *overlay*, label sebenarnya, prediksi model, skor probabilitas, status prediksi benar atau salah, serta sumber data. Fokus visual dapat dideskripsikan secara umum, misalnya area dentoalveolar, mandibula, maksila, tepi citra, atau latar belakang. Pencatatan konteks tersebut membantu membedakan pola visual pada prediksi yang benar dan yang salah tanpa mengubah visualisasi menjadi bukti klinis.
+Peta beresolusi rendah tersebut diubah ukurannya ke dimensi citra dan ditumpangkan pada OPG untuk membentuk *heatmap*. Informasi yang dicatat meliputi citra asli, *heatmap*, citra *overlay*, label sebenarnya, prediksi model, skor probabilitas, status prediksi benar atau salah, serta sumber data. Fokus visual dapat dideskripsikan secara kualitatif sebagai area citra yang tampak disorot, misalnya area yang berdekatan dengan struktur dentoalveolar, mandibula, maksila, tepi citra, atau latar belakang. Penyebutan tersebut merupakan deskripsi visual peneliti dan bukan anotasi atau penetapan region anatomis secara manual. Pencatatan konteks tersebut membantu membedakan pola visual pada prediksi yang benar dan yang salah tanpa mengubah visualisasi menjadi bukti klinis.
 
 Grad-CAM memiliki keterbatasan karena hasilnya bergantung pada lapisan yang dipilih dan tidak selalu mencerminkan hubungan kausal. Tanpa anotasi ROI dan penilaian ahli, visualisasi tersebut tidak digunakan untuk menetapkan region anatomis secara definitif atau untuk membuktikan dasar biologis suatu prediksi. Dengan demikian, Grad-CAM pada penelitian ini diposisikan sebagai analisis interpretatif kualitatif yang mendampingi, bukan menggantikan, evaluasi kuantitatif.
 
@@ -162,7 +164,7 @@ flowchart TD
     C --> D[Praproses dan pembagian data 70:15:15]
     D --> E[EfficientNet-B4 dengan transfer learning]
     E --> F1[Evaluasi internal dan gabungan]
-    E --> F2[Evaluasi cross-population FKG UB → IIUM dan IIUM → FKG UB]
+    E --> F2[Evaluasi lintas sumber FKG UB → IIUM dan IIUM → FKG UB]
     F1 --> G[Metrik klasifikasi dan Grad-CAM]
     F2 --> G
     G --> H[Kesimpulan sesuai data dan keterbatasan]
@@ -170,19 +172,19 @@ flowchart TD
 
 **Gambar 2.1 Kerangka pemikiran penelitian**
 
-Kerangka tersebut dimulai dari data OPG dewasa dari FKG UB dan IIUM yang telah melalui audit dan pembersihan. Citra kemudian dipraproses serta dibagi menjadi data pelatihan, validasi, dan pengujian sesuai aturan yang konsisten. EfficientNet-B4 digunakan untuk mempelajari pola yang berkaitan dengan label jenis kelamin biologis pada data pelatihan. Hasilnya dievaluasi melalui pengujian internal, gabungan, dan *cross-population*, kemudian diinterpretasikan menggunakan metrik klasifikasi serta Grad-CAM dengan batasan yang telah ditetapkan. Kesimpulan yang ditarik dibatasi pada data, metode, dan skenario evaluasi yang benar-benar diuji.
+Kerangka tersebut dimulai dari data OPG dewasa dari FKG UB dan IIUM yang telah melalui audit dan pembersihan. Citra kemudian dipraproses serta dibagi menjadi data pelatihan, validasi, dan pengujian sesuai aturan yang konsisten. EfficientNet-B4 digunakan untuk mempelajari pola yang berkaitan dengan label jenis kelamin biologis pada data pelatihan. Hasilnya dievaluasi melalui pengujian internal, gabungan, dan lintas sumber, kemudian diinterpretasikan menggunakan metrik klasifikasi serta Grad-CAM dengan batasan yang telah ditetapkan. Kesimpulan yang ditarik dibatasi pada data, metode, dan skenario evaluasi yang benar-benar diuji.
 
 ## Daftar Referensi Bab 2
 
 Ciconelle, A. C. M., et al. (2023). Deep learning for sex determination: Analyzing over 200,000 panoramic radiographs. *Journal of Forensic Sciences, 68*(6), 2057–2064. https://doi.org/10.1111/1556-4029.15376
 
-Franco, A., et al. (2022). Diagnostic performance of convolutional neural networks for dental sexual dimorphism. *Scientific Reports, 12*, 17230. https://doi.org/10.1038/s41598-022-21294-1
+Franco, A., et al. (2022). Diagnostic performance of convolutional neural networks for dental sexual dimorphism. *Scientific Reports, 12*, 17279. https://doi.org/10.1038/s41598-022-21294-1
 
 Goodfellow, I., Bengio, Y., & Courville, A. (2016). *Deep Learning*. MIT Press. https://www.deeplearningbook.org/
 
 Heng, D., Manica, S., & Franco, A. (2022). Forensic dentistry as an analysis tool for sex estimation: A review of current techniques. *Research and Reports in Forensic Medical Science, 12*, 25–39. https://doi.org/10.2147/RRFMS.S334796
 
-Hirunchavarod, N., et al. (2024). DeepToothDuo: Multi-task age-sex estimation and understanding via panoramic radiograph. *2024 IEEE International Symposium on Biomedical Imaging* (ISBI), 1–5.
+Hirunchavaro, N., et al. (2024). Deeptoothduo: Multi-task age-sex estimation and understanding via panoramic radiograph. *2024 IEEE International Symposium on Biomedical Imaging* (ISBI), 1–5.
 
 Hougaz, A. B., Lima, D., Peters, B., Cury, P., & Oliveira, L. (2023). Sex estimation on panoramic dental radiographs: A methodological approach. *Anais do XXIII Simpósio Brasileiro de Computação Aplicada à Saúde*, 115–125. https://doi.org/10.5753/sbcas.2023.229563
 
@@ -191,6 +193,8 @@ Khamis, M. F., Taylor, J. A., Malik, S. N., & Townsend, G. C. (2014). Odontometr
 Kim, I., Yang, S., Choi, Y., Kwon, H., Lee, C., & Park, W. (2025). Automated sex and age estimation from orthopantomograms using deep learning: A comparison with human predictions. *Forensic Science International, 374*, 112531. https://doi.org/10.1016/j.forsciint.2025.112531
 
 Park, S.-J., et al. (2024). Automatic and robust estimation of sex and chronological age from panoramic radiographs using a multi-task deep learning network: A study on a South Korean population. *International Journal of Legal Medicine, 138*, 1741–1757. https://doi.org/10.1007/s00414-024-03204-4
+
+Rondon, R. H. N., Pereira, Y. C. L., & Nascimento, G. C. (2014). Common positioning errors in panoramic radiography: A review. *Imaging Science in Dentistry, 44*(1), 1–6. https://doi.org/10.5624/isd.2014.44.1.1
 
 Selvaraju, R. R., et al. (2017). Grad-CAM: Visual explanations from deep networks via gradient-based localization. In *Proceedings of the IEEE International Conference on Computer Vision* (pp. 618–626). https://doi.org/10.1109/ICCV.2017.74
 
