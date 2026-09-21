@@ -1,7 +1,16 @@
-# Raw and generated radiograph datasets are stored outside Git history.
+# Raw, filtered, and generated radiograph datasets are stored outside Git
+# history. Dataset releases are published separately (for example, on
+# Hugging Face) after privacy and quality-control review.
 dataset/
 dataset_cleaned/
+dataset_filtered/
+dataset_full/
+dataset_under18/
+dataset_full.zip
 
 # Local Python artifacts.
 __pycache__/
 *.py[cod]
+
+# Local holding area for files intentionally removed from the organized tree.
+trash/

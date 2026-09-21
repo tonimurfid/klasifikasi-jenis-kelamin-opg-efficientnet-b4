@@ -10,10 +10,11 @@ R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 NS = {"w": W, "r": R}
 A = "{" + W + "}"
 
-BASE = Path("/home/ubuntu/.openclaw/workspace/skripsi")
-TEMPLATE = BASE / "Template-ProposalSkripsi-v3.0.docx"
-DRAFT = BASE / "draft_proposal_bab1-3.docx"
-OUTPUT = BASE / "proposal_bab1-3_aligned_template.docx"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROPOSAL_ROOT = PROJECT_ROOT / "docs" / "proposal"
+TEMPLATE = PROPOSAL_ROOT / "template" / "Template-ProposalSkripsi-v3.0.docx"
+DRAFT = PROPOSAL_ROOT / "drafts" / "draft_proposal_bab1-3.docx"
+OUTPUT = PROPOSAL_ROOT / "output" / "proposal_bab1-3_aligned_template.docx"
 
 
 def q(tag):

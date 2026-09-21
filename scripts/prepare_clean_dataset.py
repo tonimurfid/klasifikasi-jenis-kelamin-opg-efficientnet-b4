@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Iterable
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 RAW_ROOT = PROJECT_ROOT / "dataset"
 RAW_METADATA = RAW_ROOT / "combined" / "metadata.csv"
 PRIVATE_SOURCE_METADATA = RAW_ROOT / "dataset_combined.csv"

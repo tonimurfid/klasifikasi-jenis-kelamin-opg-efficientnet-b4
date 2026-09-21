@@ -17,7 +17,7 @@ from pathlib import Path
 from huggingface_hub import HfApi, get_token
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_ROOT = PROJECT_ROOT / "dataset_cleaned"
 RECEIPT = PROJECT_ROOT / "dataset" / "private_cleaning_audit" / "hf_upload_receipt.json"
 
