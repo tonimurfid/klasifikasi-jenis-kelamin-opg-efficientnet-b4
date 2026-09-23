@@ -1,6 +1,6 @@
 # BAB 3 — ekstraksi dan revisi dari PDF proposal
 
-> Sumber: `Skripsi_FatoniMurfidSyaafii_235150207111014_Proposal.pdf` (versi 20 September 2026), halaman tercetak 30–36. Ini draf kerja hasil ekstraksi PDF dan revisi metodologi; angka dataset final serta beberapa rincian protokol masih menunggu keputusan. Gambar sumber tetap merujuk ke PDF karena ekstraksi teks tidak menyertakan citra.
+> Sumber: `Skripsi_FatoniMurfidSyaafii_235150207111014_Proposal.pdf` (versi 20 September 2026), halaman tercetak 30–36. Ini draf kerja hasil ekstraksi PDF dan revisi metodologi. Angka dataset telah disesuaikan dengan rilis dewasa `v1.0.0-20260923`; rincian protokol pelatihan tertentu masih perlu dikunci. Gambar sumber tetap merujuk ke PDF karena ekstraksi teks tidak menyertakan citra.
 
 <!-- PDF halaman tercetak 30 -->
 
@@ -52,15 +52,15 @@ Kesimpulan akan dibentuk dengan menghubungkan hasil eksperimen terhadap setiap r
 
 Subjek penelitian adalah pasien dewasa yang radiograf panoramik giginya tersedia pada data FKG UB dan IIUM. Unit observasi model adalah satu citra OPG; satu citra tidak otomatis mewakili satu pasien unik karena metadata belum menyediakan pengenal pasien otoritatif untuk seluruh data. Total gabungan pada Tabel 3.1 merupakan penjumlahan dua sumber, bukan kelompok pasien atau model pelatihan ketiga.
 
-**Tabel 3.1 Komposisi data dewasa sebelum pembersihan lanjut, sesuai PDF proposal (sementara)**
+**Tabel 3.1 Komposisi dataset dewasa final setelah pembekuan QC (`v1.0.0-20260923`)**
 
 | Sumber | Perempuan | Laki-laki | Total citra | Rentang usia (tahun) |
 | --- | ---: | ---: | ---: | --- |
-| FKG UB | 198 | 121 | 319 | 18,1–72,1 |
-| IIUM | 923 | 498 | 1.421 | 18,0–78,3 |
-| Total administratif | 1.121 | 619 | 1.740 | 18,0–78,3 |
+| FKG UB | 195 | 118 | 313 | 18,1–72,1 |
+| IIUM | 802 | 458 | 1.260 | 18,0–76,6 |
+| Total administratif | 997 | 576 | 1.573 | 18,0–76,6 |
 
-Tabel 3.1 menggambarkan data dewasa sebelum pembersihan lanjut. Setelah pembersihan awal, §3.5.1 mencatat 319 citra FKG UB dan 1.294 citra IIUM (1.613 citra *cleaned* sementara). Jumlah akhir, distribusi label, dan rentang usia perlu dihitung ulang setelah keputusan QC manusia. **[MENUNGGU QC/DOSPEM]**
+Tabel 3.1 menyajikan unit citra yang masuk dalam rilis dewasa final. PDF proposal sebelumnya mencatat 1.740 citra dewasa pada tahap awal (319 FKG UB dan 1.421 IIUM). Setelah pembersihan awal, tersedia 1.613 citra (319 FKG UB dan 1.294 IIUM). Pembekuan QC berikutnya mengeluarkan 40 citra dari himpunan tersebut, yaitu 6 dari FKG UB dan 34 dari IIUM; hasilnya 1.573 citra seperti pada tabel. Angka 1.740, 1.613, dan 1.573 merujuk pada tiga tahap seleksi yang berbeda, bukan tiga kelompok eksperimen. Komposisi kelas dan rentang usia pada tabel dihitung dari `combined/metadata.csv` rilis final.
 
 Kriteria inklusi yang akan digunakan adalah:
 
@@ -78,7 +78,7 @@ Kriteria eksklusi yang akan digunakan adalah:
 4. Citra merupakan duplikasi file atau duplikasi visual dari observasi lain.
 5. Citra masih mengandung identitas langsung yang tidak dapat ditangani sesuai izin penggunaan data.
 
-Kehilangan gigi, restorasi, implan, lesi, dan artefak tidak secara otomatis menjadi alasan eksklusi. Karakteristik tersebut merupakan bagian dari variasi OPG dewasa. Sampel hanya akan dikeluarkan berdasarkan aturan yang ditetapkan sebelum pengujian; citra yang ditandai dalam audit kualitas tetap memerlukan keputusan reviewer manusia. Seluruh alasan eksklusi dicatat untuk mencegah penghapusan selektif berdasarkan prediksi model.
+Kehilangan sebagian gigi, restorasi, implan, dan variasi klinis biasa tidak otomatis menjadi alasan eksklusi. Pada pembekuan `v1.0.0-20260923`, peneliti menetapkan seluruh 59 citra yang ditandai dalam QC mahasiswa pada audit lintas usia sebagai eksklusi, ditambah empat citra berstatus AI `LIKELY_EXCLUDE`; citra yang hanya berstatus AI `FLAG_REVIEW` dipertahankan. Dari keputusan lintas usia tersebut, 40 citra terdapat pada himpunan dewasa hasil pembersihan awal: 37 berdasarkan QC mahasiswa dan tiga berdasarkan AI `LIKELY_EXCLUDE`. Pencocokan citra antardataset menggunakan SHA-256 karena `sample_id` versi dewasa dan versi lintas usia tidak selalu menunjuk citra yang sama. Alasan setiap eksklusi dewasa dicatat dalam `excluded_by_qc.csv`; berkas sumber tidak dihapus. Keputusan ini ditetapkan sebelum pelatihan dan tidak didasarkan pada prediksi model.
 
 <!-- PDF halaman tercetak 33 -->
 
@@ -92,11 +92,11 @@ Tempat utama dilakukannya penelitian adalah Laboratorium Jaringan Berbasis Infor
 
 Data berasal dari dua institusi: Fakultas Kedokteran Gigi Universitas Brawijaya dan Kulliyyah of Dentistry, International Islamic University Malaysia. Dataset FKG UB dan IIUM dikelola terpisah untuk pengembangan serta pengujian model. Arsip “gabungan” hanya membantu inventarisasi dan penghitungan total; arsip itu tidak menjadi rezim pelatihan ketiga. Pada data asal, nama berawalan `IMG` digunakan sebagai petunjuk sumber FKG UB, sedangkan `anonfeb` atau `_anon` sebagai petunjuk IIUM; penetapan sumber final tetap diverifikasi terhadap metadata, bukan hanya nama berkas. Nilai sumber diseragamkan menjadi `fkg_ub` dan `iium`.
 
-Sebelum pelatihan, metadata dan citra diaudit untuk memeriksa kesesuaian berkas, asal label, usia kronologis pada tanggal pengambilan, dimensi, orientasi, serta keterbacaan citra. Kriteria usia ialah ≥18,0 tahun, termasuk tepat 18,0. PDF proposal mencatat hasil pembersihan awal 319 citra FKG UB dan 1.294 citra IIUM, atau 1.613 citra sebagai total sementara. Angka ini belum memasukkan seluruh keputusan QC manusia sehingga **tidak boleh disebut dataset final**. Citra yang di-*flag* oleh AI atau mahasiswa tidak dikeluarkan otomatis; reviewer manusia menetapkan status dan alasan eksklusi. Distribusi kelas, jumlah citra, serta grup subjek harus dihitung ulang setelah manifest final disetujui. **[MENUNGGU QC/DOSPEM]**
+Metadata dan citra diperiksa untuk kesesuaian berkas, sumber, label, usia yang tercatat, dimensi, orientasi, dan keterbacaan citra. Kriteria usia ialah ≥18,0 tahun, termasuk tepat 18,0. Pembersihan awal menghasilkan 319 citra FKG UB dan 1.294 citra IIUM (1.613 citra). Setelah kebijakan QC pada §3.3 diterapkan, rilis dewasa final berisi 313 citra FKG UB dan 1.260 citra IIUM (1.573 citra). Versi rilis adalah `v1.0.0-20260923`; `freeze_manifest.csv` mencatat ID, sumber, label, usia, jalur berkas, dan SHA-256 bagi setiap citra yang disertakan. `excluded_by_qc.csv` mencatat 40 citra yang dikeluarkan beserta dasar dan alasan QC. Jumlah kelompok subjek dan keterkaitan lintas sumber tetap perlu diperiksa sebelum pembagian data; `subject_group_id` bukan pengenal pasien yang terverifikasi.
 
 Praproses citra membentuk masukan yang konsisten tanpa mengubah anatomi secara tidak wajar. Tahap yang direncanakan mencakup pemeriksaan orientasi, penyesuaian area berdasarkan aturan tetap, *padding* simetris untuk mempertahankan rasio aspek, pengubahan ukuran menjadi 380 × 380 piksel, replikasi citra *grayscale* menjadi tiga kanal, dan normalisasi sesuai bobot pralatih. Augmentasi ringan pada data pelatihan dapat berupa rotasi, translasi, serta perubahan kecerahan dan kontras dalam batas yang **[PERLU DIKUNCI]**. Data validasi dan uji hanya menerima transformasi deterministik.
 
-Sesudah manifest final disetujui, masing-masing sumber dibagi menjadi data pelatihan, validasi, dan pengujian dengan target proporsi sekitar 70/15/15. Stratifikasi label diusahakan bersama pemisahan berbasis `subject_group_id`; karena ukuran grup berbeda, proporsinya dapat mendekati, bukan selalu tepat, 70/15/15. *Hash* dan kemiripan visual digunakan untuk memeriksa tumpang tindih. Pengelompokan ini bersifat konservatif dan tidak membuktikan identitas pasien secara pasti. Seed pembentukan split direncanakan `42`; split dibekukan dan dipakai sama untuk baseline, tuning, serta tiga seed pelatihan final. Manifest split final **[MENUNGGU QC/DOSPEM]** dan aturan algoritme split **[PERLU DIKUNCI]** sebelum pelatihan.
+Manifest citra final sudah dibekukan; pembagian train, validasi, dan uji belum dibuat. Setelah pemeriksaan izin, keterkaitan subjek, dan potensi duplikasi lintas sumber selesai, masing-masing sumber direncanakan dibagi dengan target proporsi sekitar 70/15/15. Stratifikasi label diusahakan bersama pemisahan berbasis `subject_group_id`; karena ukuran grup berbeda, proporsinya dapat mendekati, bukan selalu tepat, 70/15/15. *Hash* dan kemiripan visual digunakan untuk memeriksa tumpang tindih. Pengelompokan ini bersifat konservatif dan tidak membuktikan identitas pasien secara pasti. Seed pembentukan split direncanakan `42`; split kemudian dibekukan dan dipakai sama untuk baseline, tuning, serta tiga seed pelatihan final. Manifest split dan aturan algoritmenya **[PERLU DIKUNCI]** sebelum pelatihan.
 
 <!-- PDF halaman tercetak 34 -->
 
@@ -110,7 +110,7 @@ Model menggunakan lima komponen inti yang bersama-sama memetakan citra OPG menja
 4. **Keluaran dan fungsi *loss*:** keluaran kepala klasifikasi dipetakan menjadi probabilitas menggunakan sigmoid dan dibandingkan dengan label melalui *binary cross-entropy* (BCE). Pemakaian implementasi yang menggabungkan logit dan BCE demi stabilitas numerik dapat ditetapkan saat konfigurasi pelatihan dikunci, tanpa mengubah formulasi konseptual pada §2.8. Ambang prediksi tidak dipilih dari data uji.
 5. **Optimisasi dan pengendalian pelatihan:** Adam dengan *learning rate* awal `1 × 10⁻⁴` adalah acuan baseline pada PDF. *Batch size*, epoch maksimum, *patience*, *weight decay*, *scheduler*, batas pencarian, dan seed final **[PERLU DIKUNCI]** sebelum pelatihan. Konfigurasi baseline dan tuned memakai split dan aturan evaluasi yang sama.
 
-Kelima komponen bekerja berurutan: praproses menyiapkan masukan, *backbone* membentuk fitur, kepala klasifikasi menghasilkan *logit*, fungsi *loss* memandu pembaruan parameter, dan aturan optimisasi menjaga keterulangan. Distribusi kelas direncanakan dipertahankan tanpa *oversampling*, *undersampling*, SMOTE, atau pembobotan kelas, tetapi kebijakan ini **[PERLU DIKUNCI]** setelah komposisi dataset final diketahui. Rumus BCE tidak diulang; formulasi matematisnya terdapat pada §2.8.
+Kelima komponen bekerja berurutan: praproses menyiapkan masukan, *backbone* membentuk fitur, kepala klasifikasi menghasilkan *logit*, fungsi *loss* memandu pembaruan parameter, dan aturan optimisasi menjaga keterulangan. Pada rilis dewasa final terdapat 997 citra perempuan dan 576 citra laki-laki. Distribusi kelas direncanakan dipertahankan tanpa *oversampling*, *undersampling*, SMOTE, atau pembobotan kelas; keputusan pelatihan ini masih **[PERLU DIKUNCI]** sebelum eksperimen. Rumus BCE tidak diulang; formulasi matematisnya terdapat pada §2.8.
 
 Untuk tiap sumber, ruang dan anggaran tuning ditetapkan sebelum trial: parameter serta kandidat/rentangnya, metode pencarian, jumlah percobaan, seed pencarian, penanganan trial gagal, metrik validasi untuk memilih konfigurasi, pemecah seri, dan aturan pemilihan *checkpoint*. Tuning FKG UB hanya memakai train/validasi FKG UB; tuning IIUM hanya memakai train/validasi IIUM. *Checkpoint* dan ambang prediksi dipilih dari sumber pelatihan lalu dibekukan sebelum model diuji secara internal maupun lintas sumber. **[PERLU DIKUNCI]**
 
