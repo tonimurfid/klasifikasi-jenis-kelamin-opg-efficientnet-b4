@@ -1,10 +1,4 @@
-# BAB 2 — ekstraksi dan revisi dari PDF proposal
-
-> Sumber: `Skripsi_FatoniMurfidSyaafii_235150207111014_Proposal.pdf` (versi 20 September 2026), halaman tercetak 5–29. Ini draf kerja hasil ekstraksi PDF dan revisi metodologi; angka dataset final serta beberapa rincian protokol masih menunggu keputusan. Gambar sumber tetap merujuk ke PDF karena ekstraksi teks tidak menyertakan citra.
-
-<!-- PDF halaman tercetak 5 -->
-
-## BAB 2 LANDASAN KEPUSTAKAAN
+# BAB 2 LANDASAN KEPUSTAKAAN
 
 Bab ini menyajikan landasan konseptual yang digunakan untuk memahami penelitian berjudul Klasifikasi Jenis Kelamin Berdasarkan Radiograf Panoramik Gigi Dewasa Menggunakan EfficientNet-B4. Penyusunan pembahasan dilakukan secara bertahap dari konsep yang bersifat umum menuju komponen yang secara langsung digunakan dalam penelitian. Pembahasan diawali dengan penelitian terdahulu untuk menunjukkan posisi penelitian, kemudian dilanjutkan dengan pembelajaran mesin, deep learning, dan convolutional neural network (CNN) sebagai dasar komputasional klasifikasi citra. Setelah itu, pembahasan mengerucut pada karakteristik radiograf panoramik gigi, konteks estimasi jenis kelamin pada subjek dewasa, serta tantangan yang muncul ketika model diterapkan pada citra yang berasal dari sumber data berbeda.
 
@@ -14,11 +8,7 @@ Bagian selanjutnya membahas EfficientNet-B4 sebagai arsitektur utama penelitian.
 
 Penelitian mengenai estimasi atau klasifikasi jenis kelamin berdasarkan radiograf panoramik telah berkembang seiring meningkatnya pemanfaatan deep learning pada analisis citra medis. Citra orthopantomogram (OPG) memberikan cakupan anatomi yang luas karena memperlihatkan struktur gigi dan rahang dalam satu bidang pandang. Karakteristik tersebut memungkinkan model komputasional mempelajari pola visual yang berkaitan dengan label jenis kelamin tanpa harus bergantung sepenuhnya pada pengukuran morfometrik manual. Meskipun demikian, hasil antarpenelitian tidak dapat dibandingkan hanya dari satu nilai performa karena terdapat perbedaan jumlah data, rentang usia, sumber populasi, perangkat akuisisi, resolusi citra, arsitektur model, serta protokol pelatihan dan pengujian.
 
-Perbedaan rancangan eksperimen tersebut penting karena performa model deep learning tidak hanya dipengaruhi oleh kapasitas arsitektur, tetapi juga oleh karakteristik distribusi data yang digunakan. Sebuah model dapat memperoleh performa tinggi pada data dari sumber yang serupa dengan data pelatihan, namun performanya dapat berubah ketika berhadapan dengan citra dari institusi atau populasi yang berbeda. Oleh sebab itu, penelitian terdahulu dalam penelitian ini tidak digunakan semata-mata untuk membandingkan angka performa, melainkan untuk mengidentifikasi kecenderungan metodologis, keterbatasan, dan ruang
-
-<!-- PDF halaman tercetak 6 -->
-
-evaluasi yang masih relevan terhadap penelitian yang dilakukan. Ringkasan penelitian tersebut ditunjukkan pada Tabel 2.1.
+Perbedaan rancangan eksperimen tersebut penting karena performa model deep learning tidak hanya dipengaruhi oleh kapasitas arsitektur, tetapi juga oleh karakteristik distribusi data yang digunakan. Sebuah model dapat memperoleh performa tinggi pada data dari sumber yang serupa dengan data pelatihan, namun performanya dapat berubah ketika berhadapan dengan citra dari institusi atau populasi yang berbeda. Oleh sebab itu, penelitian terdahulu dalam penelitian ini tidak digunakan semata-mata untuk membandingkan angka performa, melainkan untuk mengidentifikasi kecenderungan metodologis, keterbatasan, dan ruang evaluasi yang masih relevan terhadap penelitian yang dilakukan. Ringkasan penelitian tersebut ditunjukkan pada Tabel 2.1.
 
 **Tabel 2.1 Ringkasan Penelitian Terdahulu**
 
@@ -32,17 +22,12 @@ evaluasi yang masih relevan terhadap penelitian yang dilakukan. Ringkasan peneli
 | Kim et al. (2025) | 2.067 OPG usia 3–89 tahun | Jaringan multitugas berbasis VGG dan perbandingan dengan prediksi manusia | Estimasi jenis kelamin dapat dilakukan dari OPG pada rentang usia luas. | Konteks terkini, tetapi data tidak khusus dewasa dan tidak menggunakan EfficientNet-B4. |
 | Yu et al. (2022) | *Systematic review* algoritme *deep learning* radiologi | Tinjauan validasi eksternal | Performa model dapat berubah ketika diuji pada data dari sumber lain. | Dasar evaluasi internal dan lintas sumber tanpa klaim generalisasi berlebihan. |
 
-<!-- PDF halaman tercetak 7 -->
 
 Franco et al. (2022) mengevaluasi pendekatan CNN pada 4.003 radiograf panoramik dengan rentang usia 6–22,9 tahun. Penelitian tersebut membandingkan pembelajaran dari awal dengan pendekatan *transfer learning* dan menunjukkan keuntungan bobot pralatih pada konfigurasi yang diuji. Usia juga dilaporkan berkaitan dengan perubahan performa. Temuan tersebut mendukung penggunaan bobot pralatih sebagai strategi inisialisasi model, tetapi ruang lingkup datanya mencakup anak dan remaja sehingga tidak secara langsung merepresentasikan populasi dewasa yang menjadi fokus penelitian ini.
 
-Ciconelle et al. (2023) menggunakan jumlah data yang jauh lebih besar, yaitu 207.946 radiograf panoramik yang berasal dari 15 pusat klinis dan empat perangkat. Skala data tersebut memberikan konteks penting mengenai keragaman sumber citra. Penelitian tersebut menunjukkan bahwa performa model berhubungan dengan beberapa faktor, antara lain arsitektur, usia, jenis kelamin, kondisi dentisi, resolusi, dan perangkat. Relevansinya terhadap penelitian ini terletak pada kenyataan bahwa citra radiografi bukan masukan yang sepenuhnya homogen. Perubahan perangkat atau karakteristik subjek dapat menimbulkan variasi tampilan yang kemudian dipelajari oleh model. Dengan demikian, evaluasi lintas sumber diperlukan untuk mengetahui apakah performa yang diperoleh pada satu kumpulan data tetap bertahan pada kumpulan data lain.
+Ciconelle et al. (2023) menggunakan jumlah data yang jauh lebih besar, yaitu 207.946 radiograf panoramik yang berasal dari 15 pusat klinis dan empat perangkat. Skala data tersebut memberikan konteks penting mengenai keragaman sumber citra. Penelitian tersebut menunjukkan bahwa performa model berhubungan dengan beberapa faktor, antara lain arsitektur, usia, jenis kelamin, kondisi dentisi, resolusi, dan perangkat. Relevansinya terhadap penelitian ini terletak pada kenyataan bahwa citra radiografi bukan masukan yang sepenuhnya homogen. Perangkat dan protokol akuisisi dapat menghasilkan variasi tampilan yang dipelajari model, sementara karakteristik subjek juga dapat berbeda antarsumber. Dengan demikian, evaluasi lintas sumber FKG UB–IIUM digunakan untuk memeriksa apakah performa pada satu sumber tetap bertahan pada sumber lain, bukan untuk membuktikan faktor mana yang menyebabkannya.
 
-Hougaz et al. (2023) membandingkan varian EfficientNet pada estimasi jenis kelamin menggunakan radiograf panoramik. Keberadaan EfficientNetV2-Large dan EfficientNet-B0 dalam penelitian tersebut menunjukkan bahwa keluarga EfficientNet telah digunakan sebelumnya untuk tugas yang berkaitan dengan estimasi jenis kelamin. Konsekuensinya, penggunaan EfficientNet-B4 pada
-
-<!-- PDF halaman tercetak 8 -->
-
-penelitian ini tidak diposisikan sebagai kebaruan arsitektur. Fokus penelitian lebih diarahkan pada penerapan EfficientNet-B4 pada data OPG dewasa dari dua sumber serta pada rancangan evaluasi yang memeriksa perubahan performa internal dan lintas sumber.
+Hougaz et al. (2023) membandingkan varian EfficientNet pada estimasi jenis kelamin menggunakan radiograf panoramik. Keberadaan EfficientNetV2-Large dan EfficientNet-B0 dalam penelitian tersebut menunjukkan bahwa keluarga EfficientNet telah digunakan sebelumnya untuk tugas yang berkaitan dengan estimasi jenis kelamin. Konsekuensinya, penggunaan EfficientNet-B4 pada penelitian ini tidak diposisikan sebagai kebaruan arsitektur. Fokus penelitian lebih diarahkan pada penerapan EfficientNet-B4 pada data OPG dewasa dari dua sumber serta pada rancangan evaluasi yang memeriksa perubahan performa internal dan lintas sumber.
 
 Park et al. (2024) menggunakan 13.200 OPG pada populasi Korea dan mengembangkan jaringan multitugas dengan backbone EfficientNet-B3 untuk mengestimasi jenis kelamin serta usia. Penelitian tersebut memperlihatkan bahwa representasi yang dipelajari EfficientNet dapat digunakan untuk lebih dari satu tugas biologis pada citra panoramik. Namun, tugas multitugas dan karakteristik populasi yang digunakan berbeda dari penelitian ini. Penelitian ini hanya berfokus pada klasifikasi jenis kelamin pada subjek dewasa sehingga interpretasi performa tidak dicampurkan dengan tugas prediksi usia.
 
@@ -54,7 +39,6 @@ Selain studi yang secara langsung membahas radiograf panoramik, tinjauan sistema
 
 Berdasarkan penelitian terdahulu tersebut, terdapat beberapa prinsip yang digunakan untuk memosisikan penelitian ini. Pertama, deep learning telah menunjukkan kelayakan untuk mempelajari pola yang berhubungan dengan label jenis kelamin pada OPG. Kedua, penggunaan EfficientNet bukan merupakan kebaruan arsitektur, sehingga kontribusi penelitian tidak didasarkan pada klaim bahwa EfficientNet-B4 adalah model baru. Ketiga, performa dapat dipengaruhi oleh usia, dentisi, resolusi, perangkat, dan sumber data. Keempat, interpretasi visual dapat membantu analisis model, tetapi tidak menggantikan validasi anatomis oleh ahli.
 
-<!-- PDF halaman tercetak 9 -->
 
 Dengan pertimbangan tersebut, penelitian ini memusatkan perhatian pada radiograf panoramik subjek dewasa berusia lebih dari atau sama dengan 18,0 tahun, termasuk usia tepat 18,0 tahun. Data berasal dari Fakultas Kedokteran Gigi Universitas Brawijaya (FKG UB) dan Kulliyyah of Dentistry, International Islamic University Malaysia (IIUM). Model yang dikembangkan secara terpisah pada masing-masing sumber dievaluasi pada skenario internal dan lintas sumber dua arah; tidak ada model hasil pelatihan pada data gabungan. Posisi penelitian dibatasi pada kombinasi ruang lingkup, data, arsitektur, dan rancangan evaluasi tersebut. Posisi ini tidak dimaksudkan sebagai klaim bahwa tidak terdapat penelitian serupa di seluruh dunia, melainkan sebagai dasar untuk menilai EfficientNet-B4 secara transparan pada dua sumber OPG dewasa yang tersedia dalam penelitian.
 
@@ -74,7 +58,6 @@ Keterangan:
 
 $f_{\theta}$: fungsi prediksi dengan parameter $\theta$; $x_i$: masukan sampel ke-i; $\hat y_i$: keluaran prediksi model. Pada penelitian ini, pembelajaran mesin dirumuskan sebagai masalah klasifikasi biner. Citra OPG menjadi masukan, sedangkan label metadata terdiri atas perempuan dan laki-laki. Label laki-laki selanjutnya dikodekan sebagai 1 dan perempuan sebagai 0 untuk kebutuhan komputasional. Dengan pengodean tersebut, keluaran model dapat dinyatakan sebagai probabilitas terhadap kelas bernilai 1 pada interval [0,1]. Probabilitas tersebut kemudian dipetakan menjadi label kelas berdasarkan aturan keputusan yang digunakan pada tahap evaluasi.
 
-<!-- PDF halaman tercetak 10 -->
 
 Tujuan pembelajaran tidak hanya membuat model sesuai dengan data pelatihan, tetapi juga membentuk kemampuan generalisasi terhadap sampel yang tidak digunakan untuk memperbarui parameter. Hal ini membedakan kemampuan mengingat pola pada data latih dengan kemampuan mengenali pola yang relevan pada data baru. Model yang terlalu menyesuaikan diri terhadap rincian khusus data pelatihan dapat mengalami overfitting, sedangkan model yang tidak cukup mampu menangkap struktur data dapat mengalami underfitting (Goodfellow et al., 2016). Kedua kondisi tersebut dapat menyebabkan estimasi performa pada data baru tidak sesuai dengan yang diharapkan.
 
@@ -92,7 +75,6 @@ Keterangan:
 
 ℎ(𝑙−1): representasi masukan dari lapisan sebelumnya,
 
-<!-- PDF halaman tercetak 11 -->
 
 𝑊(𝑙): parameter bobot pada lapisan ke-l, 𝑏(𝑙): parameter bias pada lapisan ke-l, g(⋅): fungsi aktivasi atau transformasi nonlinier, ℎ(𝑙): representasi keluaran pada lapisan ke-l. Berbeda dari jaringan fully connected yang menghubungkan setiap elemen masukan dengan setiap unit keluaran, convolutional neural network (CNN) memanfaatkan operasi konvolusi yang bekerja pada area lokal. Konvolusi menggunakan kernel berukuran lebih kecil daripada citra dan menggesernya pada posisi spasial yang berbeda. Dengan cara tersebut, parameter kernel yang sama digunakan kembali di berbagai lokasi citra. Mekanisme parameter sharing ini membuat CNN lebih sesuai untuk citra karena pola visual yang serupa dapat muncul pada lokasi yang berbeda.
 
@@ -110,11 +92,7 @@ $$O=\left\lfloor\frac{I+2P-K}{S}\right\rfloor+1.\tag{2.5}$$
 
 Keterangan:
 
-I: ukuran masukan, P: jumlah padding, K: ukuran kernel, S: stride, O: ukuran keluaran. Persamaan tersebut menunjukkan bahwa desain operasi konvolusi tidak hanya menentukan jenis fitur yang dapat dipelajari, tetapi juga bagaimana resolusi spasial berubah sepanjang jaringan. Ketika beberapa blok konvolusi ditumpuk,
-
-<!-- PDF halaman tercetak 12 -->
-
-satu aktivasi pada lapisan yang lebih dalam menerima informasi dari area citra yang semakin luas. Area masukan yang secara efektif memengaruhi suatu aktivasi sering disebut receptive field. Konsep ini relevan pada radiograf panoramik karena model tidak hanya dapat merespons detail lokal gigi, tetapi juga pola yang melibatkan hubungan struktur yang lebih luas ketika representasi telah melewati beberapa tahap ekstraksi fitur.
+I: ukuran masukan, P: jumlah padding, K: ukuran kernel, S: stride, O: ukuran keluaran. Persamaan tersebut menunjukkan bahwa desain operasi konvolusi tidak hanya menentukan jenis fitur yang dapat dipelajari, tetapi juga bagaimana resolusi spasial berubah sepanjang jaringan. Ketika beberapa blok konvolusi ditumpuk, satu aktivasi pada lapisan yang lebih dalam menerima informasi dari area citra yang semakin luas. Area masukan yang secara efektif memengaruhi suatu aktivasi sering disebut *receptive field*. Konsep ini relevan pada radiograf panoramik karena model tidak hanya dapat merespons detail lokal gigi, tetapi juga pola yang melibatkan hubungan struktur yang lebih luas ketika representasi telah melewati beberapa tahap ekstraksi fitur.
 
 Setelah representasi visual dibentuk oleh blok konvolusi, jaringan klasifikasi perlu mengubah representasi tersebut menjadi keluaran kelas. EfficientNet menggunakan agregasi fitur sebelum lapisan klasifikasi sehingga informasi spasial dari banyak posisi diringkas menjadi representasi yang lebih kompak. Representasi inilah yang kemudian dipetakan oleh kepala klasifikasi biner pada penelitian ini.
 
@@ -126,7 +104,6 @@ Kemampuan CNN mempelajari fitur secara otomatis harus dibaca bersama risiko pemb
 
 Radiograf panoramik atau orthopantomogram (OPG) merupakan citra radiografi ekstraoral yang memperlihatkan gigi, mandibula, maksila, sendi temporomandibular, sinus maksilaris, dan sebagian struktur kraniofasial dalam satu bidang pandang. Berbeda dari citra intraoral yang hanya memperlihatkan area tertentu secara lebih lokal, OPG menyediakan gambaran yang lebih luas terhadap susunan dentomaksilofasial. Cakupan tersebut menjadikan OPG relevan sebagai sumber informasi untuk analisis komputasional yang membutuhkan pola dari banyak bagian rahang dan gigi secara bersamaan.
 
-<!-- PDF halaman tercetak 13 -->
 
 Pembentukan citra panoramik melibatkan pergerakan relatif sumber sinar-X dan reseptor mengelilingi kepala pasien. Karena proses tersebut merupakan proyeksi dua dimensi dari struktur tiga dimensi, tampilan citra dipengaruhi oleh posisi pasien dan geometri akuisisi. Kesalahan posisi dapat menimbulkan pembesaran yang tidak seragam, distorsi, ghost image, blur, ketidaktajaman, atau perubahan bentuk struktur pada area tertentu (Rondon et al., 2014). Dengan demikian, dua OPG dapat memiliki perbedaan tampilan yang tidak seluruhnya berasal dari perbedaan anatomi subjek.
 
@@ -140,7 +117,6 @@ Penelitian ini menggunakan OPG utuh dan tidak membatasi masukan pada satu gigi a
 
 Subjek penelitian dibatasi pada usia lebih dari atau sama dengan 18,0 tahun. Pembatasan tersebut menempatkan ruang lingkup penelitian pada kelompok dewasa dan mengurangi pencampuran dengan proses perkembangan dentisi yang dominan pada kelompok anak. Meskipun demikian, kelompok dewasa tetap memiliki keragaman yang luas, termasuk kehilangan gigi, restorasi, implan, lesi, serta variasi usia. Karakteristik tersebut tidak otomatis dihilangkan karena merupakan bagian dari variasi OPG dewasa yang tersedia pada data penelitian.
 
-<!-- PDF halaman tercetak 14 -->
 
 Label keluaran yang digunakan terdiri atas perempuan dan laki-laki sesuai metadata sumber. Keluaran model harus dipahami sebagai estimasi statistik terhadap label tersebut. Model tidak melakukan verifikasi identitas individu dan tidak mengukur satu ciri biologis tertentu secara eksplisit. Penggunaan dua kelas mencerminkan struktur metadata penelitian dan tidak dimaksudkan sebagai generalisasi terhadap seluruh konsep identitas gender atau seluruh variasi biologis manusia.
 
@@ -154,11 +130,10 @@ $$P_S(X,Y)\ne P_T(X,Y).\tag{2.6}$$
 
 Keterangan:
 
-𝑃𝑆(𝑋, 𝑌): distribusi gabungan citra dan label pada sumber S, 𝑃𝑇(𝑋, 𝑌): distribusi gabungan citra dan label pada sumber T, X: variabel citra OPG, Y: label jenis kelamin. Persamaan tersebut tidak menyatakan penyebab perbedaan distribusi. Pada konteks FKG UB dan IIUM, beberapa faktor dapat berubah secara bersamaan, misalnya komposisi subjek, perangkat radiografi, protokol akuisisi, kualitas citra, resolusi, serta karakteristik institusi. Oleh karena itu, perubahan performa lintas sumber hanya dapat digunakan untuk menunjukkan adanya perubahan kemampuan generalisasi pada data yang berbeda, bukan untuk mengisolasi satu faktor penyebab tertentu.
+𝑃𝑆(𝑋, 𝑌): distribusi gabungan citra dan label pada sumber S, 𝑃𝑇(𝑋, 𝑌): distribusi gabungan citra dan label pada sumber T, X: variabel citra OPG, Y: label jenis kelamin. Persamaan tersebut tidak menyatakan penyebab perbedaan distribusi. Pada konteks FKG UB dan IIUM, penggunaan model perangkat radiografi panoramik yang berbeda menjadi alasan penting untuk menguji perpindahan sumber, tetapi komposisi subjek, protokol akuisisi, kualitas citra, dan resolusi juga dapat berubah bersamaan. Oleh karena itu, perubahan performa lintas sumber hanya menunjukkan perbedaan kemampuan generalisasi pada data yang diuji, bukan pengaruh kausal satu faktor tertentu.
 
 Tantangan berikutnya adalah ketidakseimbangan kelas. Pada data penelitian, jumlah sampel perempuan dan laki-laki tidak identik. Kondisi ini dapat membuat metrik agregat seperti accuracy memberikan gambaran yang tidak cukup lengkap karena jumlah prediksi benar dapat lebih banyak dipengaruhi oleh kelas yang jumlahnya lebih besar. Penelitian ini direncanakan tidak mengubah distribusi kelas melalui *oversampling*, *undersampling*, SMOTE, atau pembobotan kelas pada fungsi *loss*; keputusan akhir akan dikunci setelah komposisi data final diketahui. Konsekuensinya, evaluasi perlu menggunakan beberapa metrik dan *confusion matrix* agar performa terhadap masing-masing kelas dapat diamati secara lebih transparan.
 
-<!-- PDF halaman tercetak 15 -->
 
 Tantangan lain adalah data leakage. Data leakage terjadi ketika informasi dari data yang seharusnya berada di luar proses pelatihan ikut memengaruhi pembentukan atau pemilihan model. Pada citra medis, kebocoran tidak hanya dapat terjadi karena file uji digunakan secara langsung untuk pelatihan, tetapi juga karena duplikasi, pengambilan berulang dari subjek yang sama, atau transformasi praproses yang dihitung menggunakan informasi dari data uji. Kondisi ini dapat menghasilkan estimasi performa yang lebih tinggi daripada kemampuan model pada sampel independen.
 
@@ -174,9 +149,8 @@ Tantangan terakhir berkaitan dengan interpretasi. Nilai performa tinggi tidak me
 
 ### 2.6 EfficientNet-B4
 
-**Gambar 2.2 Arsitektur EfficientNet-B4.** Sumber: [rujukan gambar pada proposal](https://www.researchgate.net/figure/Architecture-of-efficientNet-B4-model_fig2_343654628).
+**Gambar 2.2 Arsitektur EfficientNet-B4.** Sumber: [ilustrasi arsitektur EfficientNet-B4](https://www.researchgate.net/figure/Architecture-of-efficientNet-B4-model_fig2_343654628).
 
-<!-- PDF halaman tercetak 16 -->
 
 EfficientNet adalah keluarga CNN yang dirancang untuk meningkatkan kapasitas jaringan dengan menyeimbangkan tiga dimensi utama, yaitu kedalaman jaringan, lebar jaringan, dan resolusi masukan. Sebelum EfficientNet, peningkatan kapasitas jaringan sering dilakukan dengan memperbesar salah satu dimensi secara terpisah, misalnya menambah jumlah lapisan atau memperbesar jumlah kanal. Tan dan Le (2019) mengusulkan pendekatan compound scaling agar peningkatan ketiga dimensi tersebut dilakukan secara terkoordinasi.
 
@@ -196,7 +170,6 @@ Keterangan:
 
 d: faktor skala kedalaman jaringan, w: faktor skala lebar jaringan, r: faktor skala resolusi masukan, ϕ: koefisien skala gabungan, α: konstanta pertumbuhan kedalaman, β: konstanta pertumbuhan lebar, γ: konstanta pertumbuhan resolusi. Karena biaya komputasi konvolusi meningkat terhadap lebar dan resolusi, konstanta tersebut dipilih dengan mempertimbangkan batas komputasi. Secara konseptual, hubungan yang digunakan EfficientNet dapat dituliskan sebagai:
 
-<!-- PDF halaman tercetak 17 -->
 
 $$\alpha\beta^{2}\gamma^{2}\approx2,\qquad\alpha\geq1,\ \beta\geq1,\ \gamma\geq1.\tag{2.11}$$
 
@@ -220,7 +193,6 @@ Keterangan:
 
 X: masukan blok MBConv, 𝑋𝑒𝑥𝑝: fitur setelah tahap ekspansi kanal, 𝐶𝑜𝑛𝑣1×1(𝑋): konvolusi titik (pointwise convolution), DWConv: depthwise convolution, 𝑋𝑑𝑤: fitur setelah konvolusi depthwise, 𝑋𝑝𝑟𝑜𝑗: fitur setelah tahap proyeksi, ϕ(⋅): fungsi aktivasi yang digunakan blok. Pada depthwise convolution, setiap kanal diproses secara spasial dengan kernel tersendiri sehingga biaya komputasinya lebih kecil dibandingkan konvolusi penuh yang mencampurkan seluruh kanal pada setiap kernel. Pencampuran informasi antarkanal kemudian dilakukan terutama melalui konvolusi 1\times1. Kombinasi tersebut memungkinkan MBConv mempertahankan kapasitas representasi dengan efisiensi komputasi yang lebih baik.
 
-<!-- PDF halaman tercetak 18 -->
 
 Apabila dimensi masukan dan keluaran memenuhi kondisi tertentu, MBConv juga dapat menggunakan koneksi residual sehingga keluaran transformasi ditambahkan dengan masukan. Secara sederhana, mekanisme residual dapat dinyatakan sebagai:
 
@@ -248,11 +220,7 @@ $$\widetilde U_c=s_c U_c.\tag{2.18}$$
 
 Mekanisme SE tidak berarti bahwa kanal tertentu secara langsung merepresentasikan struktur anatomis tertentu. Kanal merupakan representasi laten yang dibentuk jaringan. SE hanya memberikan mekanisme agar jaringan dapat mengatur ulang kontribusi antarrepresentasi tersebut berdasarkan konteks masukan.
 
-Kombinasi ekspansi kanal, depthwise convolution, proyeksi, koneksi residual, dan SE membentuk unit utama ekstraksi fitur EfficientNet-B4. Ketika blok-blok tersebut disusun bertingkat, model dapat mengubah citra OPG dari representasi
-
-<!-- PDF halaman tercetak 19 -->
-
-piksel menjadi feature map yang semakin abstrak sebelum akhirnya diringkas untuk tugas klasifikasi.
+Kombinasi ekspansi kanal, *depthwise convolution*, proyeksi, koneksi residual, dan SE membentuk unit utama ekstraksi fitur EfficientNet-B4. Ketika blok-blok tersebut disusun bertingkat, model dapat mengubah citra OPG dari representasi piksel menjadi *feature map* yang semakin abstrak sebelum akhirnya diringkas untuk tugas klasifikasi.
 
 #### 2.6.3 Transfer Learning dan Binary Head Classifier
 
@@ -274,11 +242,7 @@ Keterangan:
 
 𝑧𝑖: logit sampel ke-i, σ(⋅): fungsi sigmoid, 𝑦𝑖̂: probabilitas keluaran model terhadap kelas yang dikodekan sebagai 1. Dalam penelitian ini, laki-laki dikodekan sebagai 1 dan perempuan sebagai 0. Dengan demikian, nilai 𝑦𝑖̂ yang semakin besar merepresentasikan kecenderungan prediksi ke kelas laki-laki berdasarkan pengodean komputasional tersebut. Pengodean tidak menunjukkan prioritas biologis salah satu kelas. Pada tahap evaluasi, probabilitas diubah menjadi label prediksi berdasarkan ambang keputusan yang digunakan.
 
-Pemisahan antara backbone dan kepala klasifikasi penting untuk memahami aliran model. Backbone bertugas membentuk representasi visual, sedangkan kepala klasifikasi bertugas memetakan representasi tersebut ke ruang keluaran tugas penelitian. Selama fine-tuning, keduanya dioptimalkan menggunakan fungsi
-
-<!-- PDF halaman tercetak 20 -->
-
-loss yang dijelaskan pada Bagian 2.8. Dengan demikian, keluaran akhir merupakan hasil interaksi antara fitur yang dibentuk EfficientNet-B4 dan parameter kepala klasifikasi biner.
+Pemisahan antara *backbone* dan kepala klasifikasi penting untuk memahami aliran model. *Backbone* bertugas membentuk representasi visual, sedangkan kepala klasifikasi bertugas memetakan representasi tersebut ke ruang keluaran tugas penelitian. Selama *fine-tuning*, keduanya dioptimalkan menggunakan fungsi *loss* yang dijelaskan pada Bagian 2.8. Dengan demikian, keluaran akhir merupakan hasil interaksi antara fitur yang dibentuk EfficientNet-B4 dan parameter kepala klasifikasi biner.
 
 ### 2.7 Praproses Citra dan Integritas Pembagian Data
 
@@ -298,7 +262,6 @@ Keterangan:
 
 x: nilai piksel sebelum normalisasi, μ: rata-rata referensi kanal, σ: standar deviasi referensi kanal, 𝑥′: nilai piksel setelah normalisasi. Normalisasi tidak mengubah hubungan spasial antarstruktur pada citra, tetapi mengubah skala numerik nilai piksel. Nilai μ dan σ yang digunakan secara operasional mengikuti konfigurasi bobot pralatih dan dijelaskan pada implementasi penelitian.
 
-<!-- PDF halaman tercetak 21 -->
 
 Augmentasi diterapkan untuk memperluas variasi data pelatihan melalui transformasi yang masih dianggap realistis. Transformasi seperti rotasi ringan, translasi, serta perubahan brightness dan contrast dapat membantu model menghadapi variasi kecil yang mungkin muncul pada citra. Namun, augmentasi tidak dimaksudkan untuk menciptakan anatomi baru. Transformasi yang terlalu kuat dapat mengubah orientasi atau geometri OPG sehingga pola hasil augmentasi tidak lagi merepresentasikan kondisi citra yang wajar.
 
@@ -320,7 +283,6 @@ Keterangan:
 
 𝐺𝑡𝑟𝑎𝑖𝑛: kelompok subjek pada data pelatihan, 𝐺𝑣𝑎𝑙: kelompok subjek pada data validasi, 𝐺𝑡𝑒𝑠𝑡: kelompok subjek pada data pengujian. Dalam penelitian ini, pengelompokan subjek bersifat konservatif karena metadata tidak menyediakan pengenal pasien otoritatif untuk seluruh data. Oleh sebab itu, pemeriksaan dilakukan sejauh informasi yang tersedia memungkinkan. Keterbatasan tersebut perlu dipertahankan dalam interpretasi hasil agar independensi data tidak dinyatakan lebih kuat daripada bukti yang tersedia.
 
-<!-- PDF halaman tercetak 22 -->
 
 ### 2.8 Fungsi Loss
 
@@ -348,11 +310,7 @@ Dengan demikian, model memperoleh penalti kecil ketika memberikan probabilitas t
 
 BCE sesuai dengan rancangan keluaran penelitian karena model menghasilkan satu probabilitas sigmoid untuk dua kelas yang saling eksklusif. Fungsi ini tidak memerlukan dua nilai probabilitas yang dijumlahkan menjadi satu seperti pada formulasi softmax dua kelas. Pengodean laki-laki sebagai 1 dan perempuan sebagai 0 hanya merupakan konvensi komputasional dan tidak memberikan bobot prioritas terhadap salah satu kelas.
 
-Fungsi loss digunakan pada tahap pelatihan, sedangkan metrik seperti accuracy, precision, recall, F1-score, dan AUC-ROC digunakan untuk membaca performa model. Nilai BCE yang lebih rendah pada data pelatihan tidak secara otomatis berarti performa generalisasi lebih baik. Oleh karena itu, pemilihan dan
-
-<!-- PDF halaman tercetak 23 -->
-
-evaluasi model tetap membutuhkan data validasi dan data uji yang terpisah sebagaimana dijelaskan pada Bagian 2.7 dan Bab 3 (Goodfellow et al., 2016).
+Fungsi *loss* digunakan pada tahap pelatihan, sedangkan metrik seperti accuracy, precision, recall, F1-score, dan AUC-ROC digunakan untuk membaca performa model. Nilai BCE yang lebih rendah pada data pelatihan tidak secara otomatis berarti performa generalisasi lebih baik. Oleh karena itu, pemilihan dan evaluasi model tetap membutuhkan data validasi dan data uji yang terpisah sebagaimana dijelaskan pada Bagian 2.7 dan Bab 3 (Goodfellow et al., 2016).
 
 ### 2.9 Metode Evaluasi
 
@@ -379,7 +337,6 @@ Jenis *confusion matrix* yang digunakan adalah klasifikasi biner pada Tabel 2.2.
 | Positif (P) | True positive (TP) | False negative (FN) |
 | Negatif (N) | False positive (FP) | True negative (TN) |
 
-<!-- PDF halaman tercetak 24 -->
 
 Jika label sebenarnya dinyatakan sebagai 𝑦𝑖∈{0,1} dan label prediksi sebagai 𝑐𝑖̂ ∈{0,1}, komponen confusion matrix dapat diformulasikan menggunakan fungsi indikator \mathbb{I}(\cdot) sebagai:
 
@@ -402,7 +359,6 @@ Keterangan:
 
 TP: jumlah true positive, TN: jumlah true negative, FP: jumlah false positive, FN: jumlah false negative. Nilai accuracy berada pada rentang [0,1]. Nilai yang mendekati 1 menunjukkan bahwa proporsi prediksi benar terhadap seluruh data semakin besar. Meskipun mudah dipahami, accuracy tidak menunjukkan distribusi kesalahan pada masing- masing kelas. Pada data dengan jumlah kelas yang tidak seimbang, nilai accuracy dapat didominasi oleh kelas yang lebih banyak. Oleh karena itu, penelitian ini tidak membaca accuracy secara terpisah, tetapi bersama precision, recall, F1-score, dan confusion matrix (Sokolova & Lapalme, 2009).
 
-<!-- PDF halaman tercetak 25 -->
 
 #### 2.9.3 Precision
 
@@ -432,7 +388,6 @@ Interpretasi recall juga perlu dilakukan per kelas karena model dapat memiliki s
 
 F1-score menggabungkan precision dan recall menggunakan rata-rata harmonik. Rumusnya adalah:
 
-<!-- PDF halaman tercetak 26 -->
 
 $$F_1=2\frac{\operatorname{Precision}\operatorname{Recall}}{\operatorname{Precision}+\operatorname{Recall}}.\tag{2.34}$$
 
@@ -464,7 +419,6 @@ AUC-ROC adalah luas area di bawah kurva ROC. Secara konseptual, luas tersebut da
 
 $$AUC=\int_{0}^{1}TPR(FPR)\,d(FPR).\tag{2.38}$$
 
-<!-- PDF halaman tercetak 27 -->
 
 Nilai AUC mendekati 1 menunjukkan kemampuan pemeringkatan yang lebih baik antara kelas positif dan negatif, sedangkan nilai mendekati 0,5 menunjukkan pemisahan yang mendekati acak pada konteks klasifikasi biner (Fawcett, 2006). AUC-ROC menggunakan informasi skor pada banyak ambang sehingga berbeda dari metrik seperti precision, recall, atau F1-score yang dihitung pada satu ambang keputusan. AUC-ROC tidak menggantikan metrik berbasis confusion matrix. Dua model dapat memiliki AUC yang mirip tetapi menghasilkan distribusi FP dan FN yang berbeda pada ambang yang dipilih untuk penggunaan tertentu. Oleh karena itu, penelitian ini melaporkan AUC-ROC sebagai pelengkap terhadap metrik berbasis ambang dan bukan sebagai satu-satunya ukuran performa.
 
@@ -480,16 +434,16 @@ Komponen pertama adalah *sensitivity* atau recall laki-laki, sedangkan komponen 
 
 ### 2.10 Pengujian Internal dan Lintas Sumber
 
-Rancangan evaluasi membedakan pengujian internal dan pengujian lintas sumber. Pengujian internal menilai model pada data uji yang berasal dari institusi yang sama dengan data pengembangannya, sedangkan pengujian lintas sumber menilai model pada institusi lain tanpa adaptasi. FKG UB dan IIUM mempunyai subset train, validasi, dan test masing-masing yang saling terpisah. Arsip gabungan kedua sumber digunakan untuk inventarisasi saja; **tidak** ada skenario pelatihan pada subset gabungan.
+Rancangan evaluasi membedakan pengujian internal dan pengujian lintas sumber. Pengujian internal menilai model pada data uji yang berasal dari institusi yang sama dengan data pengembangannya, sedangkan pengujian lintas sumber menilai model pada institusi lain tanpa adaptasi. Pengujian ini terutama dimotivasi oleh perbedaan model perangkat radiografi panoramik antarinstitusi yang dapat menghasilkan karakteristik akuisisi berbeda, bukan oleh asumsi bahwa dua kelompok subjek memiliki perbedaan biologis tertentu. FKG UB dan IIUM mempunyai subset train, validasi, dan test masing-masing yang saling terpisah. Arsip gabungan kedua sumber digunakan untuk inventarisasi saja; **tidak** ada skenario pelatihan pada subset gabungan.
 
 $$
 \mathcal{D}_{FKG}=\mathcal{D}_{train}^{FKG}\cup\mathcal{D}_{val}^{FKG}\cup\mathcal{D}_{test}^{FKG},\qquad
 \mathcal{D}_{IIUM}=\mathcal{D}_{train}^{IIUM}\cup\mathcal{D}_{val}^{IIUM}\cup\mathcal{D}_{test}^{IIUM}.
 $$
 
-Pada evaluasi internal FKG UB, parameter model dibentuk dari $\mathcal{D}_{train}^{FKG}$, sedangkan pemilihan konfigurasi, *checkpoint*, dan bila diperlukan ambang prediksi hanya menggunakan $\mathcal{D}_{val}^{FKG}$. Performa akhir dihitung pada $\mathcal{D}_{test}^{FKG}$. Prosedur identik diterapkan pada IIUM. Pengujian lintas sumber kemudian menggunakan model FKG UB yang sama pada $\mathcal{D}_{test}^{IIUM}$ dan model IIUM yang sama pada $\mathcal{D}_{test}^{FKG}$, tanpa *fine-tuning*, pemilihan model, penyesuaian normalisasi dari data tujuan, atau pemilihan ambang menggunakan data uji.
+Pada evaluasi internal FKG UB, parameter model dibentuk dari $\mathcal{D}_{train}^{FKG}$, sedangkan pemilihan konfigurasi dan *checkpoint* hanya menggunakan $\mathcal{D}_{val}^{FKG}$. Ambang prediksi ditetapkan sebesar 0,5 untuk semua skenario sebelum pengujian. Performa akhir dihitung pada $\mathcal{D}_{test}^{FKG}$. Prosedur identik diterapkan pada IIUM. Pengujian lintas sumber kemudian menggunakan model FKG UB yang sama pada $\mathcal{D}_{test}^{IIUM}$ dan model IIUM yang sama pada $\mathcal{D}_{test}^{FKG}$, tanpa *fine-tuning*, pemilihan model, penyesuaian normalisasi dari data tujuan, atau pemilihan ambang menggunakan data uji.
 
-Empat kombinasi tersebut adalah FKG UB → FKG UB, FKG UB → IIUM, IIUM → IIUM, dan IIUM → FKG UB. Setiap kombinasi dilaporkan untuk baseline dan hasil tuning, dengan seed final yang sama secara berpasangan. Perbandingan *balanced accuracy* internal dan lintas sumber pada tiap arah disebut *transfer gap* deskriptif. Karena set uji berbeda dalam jumlah dan komposisi kasus, selisih itu tidak membuktikan penyebab kausal perubahan performa. Istilah *cross-population* pada PDF sumber merujuk evaluasi lintas sumber tersebut; kesimpulan tidak diatribusikan secara khusus kepada etnisitas, perangkat, atau institusi.
+Empat kombinasi tersebut adalah FKG UB → FKG UB, FKG UB → IIUM, IIUM → IIUM, dan IIUM → FKG UB. Setiap kombinasi dilaporkan untuk baseline dan hasil tuning, dengan seed final yang sama secara berpasangan. Perbandingan *balanced accuracy* internal dan lintas sumber pada tiap arah disebut *transfer gap* deskriptif. Karena set uji berbeda dalam jumlah dan komposisi kasus, selisih itu tidak membuktikan penyebab kausal perubahan performa. Pengujian ini menilai generalisasi lintas sumber/institusi; kesimpulannya tidak diatribusikan secara khusus kepada etnisitas, perangkat, atau institusi.
 
 ### 2.11 Grad-CAM dan Batas Interpretasi
 
