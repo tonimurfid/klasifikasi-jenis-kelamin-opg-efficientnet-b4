@@ -1,235 +1,622 @@
 # BAB 4 PERANCANGAN
 
-> **Status draf kerja, 20 September 2026.** Bab ini disusun sebelum keputusan dosen pembimbing atas dataset. Kegiatan QC, eksklusi, pembagian data, dan pembekuan dataset **ditunda**; tidak ada angka dataset final atau hasil eksperimen yang dinyatakan dalam bab ini. **[MENUNGGU DOSPEM]** menandai keputusan data/etik dan perubahan desain yang memerlukan persetujuan pembimbing; **[PERLU DIKUNCI]** menandai rincian protokol yang belum disahkan sebelum eksperimen. Empat skenario tanpa model gabungan adalah **desain kerja untuk draf ini, belum perubahan proposal yang disetujui pembimbing**: model FKG UB dan IIUM direncanakan dilatih terpisah, dengan baseline, *hyperparameter tuning*, dan beberapa *random seed*, lalu diuji pada dua skenario internal dan dua lintas sumber.
+Bab ini menjabarkan rancangan sistem klasifikasi jenis kelamin berdasarkan radiograf panoramik gigi dewasa menggunakan EfficientNet-B4. Pembahasan pada Bab III menjadi dasar penentuan sumber data, ruang lingkup, dan skenario penelitian, sedangkan bab ini menjelaskan hubungan antarkomponen, aliran data, serta aturan operasional pelatihan dan pengujian. Penelitian menggunakan arsitektur yang telah tersedia dengan penyesuaian kepala klasifikasi, bukan mengusulkan arsitektur baru. Dua jalur pengembangan model dirancang untuk pengujian internal dan lintas sumber. Pembahasan dibagi menjadi perancangan alur sistem dan perhitungan manual ilustratif. Implementasi perangkat lunak dijelaskan pada Bab V, sementara nilai kinerja, visualisasi hasil, dan analisis eksperimen ditempatkan pada Bab VI.
 
-> **Gerbang otorisasi desain dan data—belum terpenuhi.** Proposal Fatoni pada Bab I–III masih mencampur angka data mentah dan *cleaned*, menyatakan satu citra mewakili satu pasien, serta memuat model/pengujian gabungan pada sebagian uraian, walaupun tabel pengukurannya berisi empat skenario. **Tidak boleh ada pelatihan, tuning, atau pengujian E1–E4 sampai pembimbing menyetujui perubahan desain proposal menjadi empat skenario tanpa model gabungan DAN gerbang QC, de-identifikasi, izin penelitian, serta manifest final pada Bagian 4.1 terpenuhi.** Keduanya merupakan syarat terpisah; terpenuhinya salah satu tidak menggantikan yang lain. Bab IV ini **belum dapat dinyatakan konsisten dengan naskah skripsi secara keseluruhan**. Sebelum naskah final, Bab I–III, tabel, gambar, rumusan masalah, unit observasi, dan rujukan angka harus direkonsiliasi dengan persetujuan pembimbing dan satu manifest final berversi; angka proposal tidak boleh disalin sebagai hasil QC final. **[MENUNGGU DOSPEM]**
+## 4.1 Perancangan Alur Sistem
 
-Bab ini menguraikan rancangan sistem klasifikasi jenis kelamin berdasarkan radiograf panoramik gigi dewasa menggunakan EfficientNet-B4. Uraian metodologi pada Bab 3 menjelaskan apa yang akan dilakukan dan mengapa, sedangkan Bab 4 merumuskan alur data, masukan dan keluaran komponen, rancangan model, aturan pemilihan konfigurasi, serta matriks pengujian. Rancangan ini **belum merupakan protokol siap dijalankan** selama keputusan yang ditandai masih terbuka. Implementasi perangkat lunak dan hasil eksperimen ditempatkan pada Bab 5 dan Bab 6.
+### 4.1.1 Gambaran Umum Sistem
 
-Rancangan difokuskan pada dua sumber institusional, yaitu Fakultas Kedokteran Gigi Universitas Brawijaya (FKG UB) dan Kulliyyah of Dentistry, International Islamic University Malaysia (IIUM). Keduanya diperlakukan sebagai sumber data yang dapat memiliki karakteristik akuisisi, komposisi subjek, dan kualitas citra berbeda. Perbedaan performa antara pengujian internal dan lintas sumber akan dideskripsikan sebagai perubahan performa teramati; rancangan ini tidak dapat mengisolasi pengaruh etnis, populasi biologis, perangkat, atau institusi sebagai sebab tunggal. Grad-CAM ditambahkan untuk meninjau lokasi aktivasi model secara kualitatif, bukan untuk membuktikan secara definitif dasar biologis suatu prediksi.
+Masukan sistem berupa citra radiograf panoramik gigi atau *orthopantomogram* (OPG) yang memenuhi kriteria usia ≥18,0 tahun, termasuk tepat 18,0 tahun, serta memiliki label jenis kelamin pada metadata sumber. Setelah pembersihan dan seleksi, data penelitian terdiri atas 1.573 citra, yaitu 313 citra dari Fakultas Kedokteran Gigi Universitas Brawijaya (FKG UB) dan 1.260 citra dari Kulliyyah of Dentistry, International Islamic University Malaysia (IIUM). Komposisi kelas dan rentang usia mengacu pada **Tabel 3.1**. Jumlah tersebut merupakan jumlah citra, bukan jumlah pasien unik, sehingga hubungan antarcitra tetap perlu diperhatikan ketika pembagian data dilakukan.
 
-## 4.1 Perancangan Data Penelitian
+Kedua sumber memiliki peran yang simetris dalam rancangan eksperimen. Model pertama dikembangkan menggunakan data latih dan validasi FKG UB, kemudian diuji pada data uji FKG UB serta IIUM. Model kedua dikembangkan dengan arah sebaliknya. Arsitektur, pengodean label, dan aturan transformasi dipertahankan agar perbandingan tidak dipengaruhi oleh perubahan kerangka model yang tidak direncanakan. Kedua institusi menggunakan model perangkat radiografi panoramik yang berbeda, sehingga pengujian lintas sumber digunakan untuk mendeskripsikan perubahan performa ketika sumber pengujian berubah. Perbedaan perangkat bukan satu-satunya faktor yang mungkin berperan; rancangan ini tidak mengisolasi pengaruh perangkat, protokol akuisisi, atau karakteristik subjek secara kausal.
 
-### 4.1.1 Sumber, unit observasi, dan label
-
-Data penelitian berupa citra radiograf panoramik gigi atau *orthopantomogram* (OPG) dari subjek dengan usia **lebih dari atau sama dengan 18,0 tahun**, sehingga subjek tepat berusia 18,0 tahun tetap termasuk. Setiap baris metadata merepresentasikan satu citra dan memerlukan pengenal anonim, asal sumber, label jenis kelamin yang tercatat pada data asal, informasi usia untuk pemeriksaan inklusi, serta pengenal kelompok subjek yang dapat dipertanggungjawabkan. Label digunakan sebagai target klasifikasi biner perempuan dan laki-laki sesuai metadata sumber; model tidak menaksir identitas individu atau identitas gender. Asal, definisi, cara pencatatan, dan pemetaan label di FKG UB dan IIUM harus dibandingkan sebelum kedua sumber diperlakukan sebagai tugas klasifikasi yang setara; ketidakcocokan atau label ambigu tidak dipetakan secara paksa. **[MENUNGGU DOSPEM: verifikasi provenance dan keterbandingan label]** Satu citra tidak otomatis berarti satu pasien unik, sebab lebih dari satu citra dapat tergolong dalam satu kelompok subjek yang sama.
-
-FKG UB dan IIUM menjadi dua sumber yang masing-masing dipakai untuk membentuk model sumber tunggal. Salinan administratif yang menyatukan kedua sumber dapat dipakai untuk inventaris atau pemeriksaan konsistensi metadata, tetapi **tidak** digunakan untuk membentuk model ketiga maupun skenario pengujian gabungan. Pembedaan ini penting karena model yang dilatih pada kedua sumber sekaligus telah memperoleh paparan terhadap keduanya, sehingga tidak dapat diperlakukan sama dengan uji lintas sumber yang targetnya tidak dilihat saat pelatihan. Jumlah citra, kelompok subjek, dan komposisi label yang akan dilaporkan pada naskah final harus berasal dari manifest yang telah disetujui setelah keputusan QC manusia.
-
-**Tabel 4.1 Karakteristik data yang akan diisi setelah penetapan dataset**
-
-| Sumber | Citra final | Kelompok subjek | Perempuan | Laki-laki | Rentang usia (tahun) | Status |
-| --- | ---: | ---: | ---: | ---: | --- | --- |
-| FKG UB | [MENUNGGU DOSPEM] | [MENUNGGU DOSPEM] | [MENUNGGU DOSPEM] | [MENUNGGU DOSPEM] | [MENUNGGU DOSPEM] | QC belum diputuskan |
-| IIUM | [MENUNGGU DOSPEM] | [MENUNGGU DOSPEM] | [MENUNGGU DOSPEM] | [MENUNGGU DOSPEM] | [MENUNGGU DOSPEM] | QC belum diputuskan |
-
-Tabel 4.1 sengaja belum memuat angka dari dataset kerja saat ini agar angka tersebut tidak terbaca sebagai ukuran sampel final. Saat keputusan pembimbing tersedia, tabel harus diisi dari satu manifest yang berversi dan dapat ditelusuri. Jumlah perempuan dan laki-laki harus menjumlah ke citra final pada tiap sumber; jumlah kelompok subjek dilaporkan tersendiri karena unit pengelompokan dan unit citra berbeda. Usia hanya ditampilkan secara agregat dalam naskah; tanggal lahir dan tanggal pengambilan individual tidak dimasukkan ke dokumen publik.
-
-### 4.1.2 Aturan kelayakan dan pembekuan data
-
-Kelayakan citra ditetapkan sebelum pelatihan berdasarkan usia, provenance label, format OPG, keterbacaan berkas, duplikasi, izin penelitian, dan keputusan akhir atas kasus QC. Usia dihitung dari tanggal yang sah bila tersedia dan diizinkan, dengan aturan presisi serta satuan yang dicatat; angka usia yang dibulatkan atau tidak cukup presisi di sekitar batas 18,0 tahun **tidak** dinaikkan menjadi memenuhi syarat melalui asumsi. Bila usia tepat 18,0 tahun dapat dipastikan, citra memenuhi kriteria usia; bila tidak dapat dipastikan, kasus ditahan untuk penilaian manusia. Variasi dental dewasa yang umum, seperti gigi hilang sebagian, tambalan, mahkota, atau implan biasa, tidak otomatis menjadi alasan eksklusi. Citra yang ditandai pemeriksaan AI atau anotasi mahasiswa hanya **kandidat peninjauan**, bukan putusan otomatis. Aturan inklusi tidak boleh berubah akibat prediksi model, dan citra sumber tidak dihapus untuk menyesuaikan hasil eksperimen.
-
-Pembimbing harus menetapkan penelaah manusia yang berwenang dan kompetensinya, serta siapa adjudikator akhir, sebelum QC dimulai. Jumlah penelaah dan formulir penilaian masih **[MENUNGGU DOSPEM]**. Bila penelaah tidak sepakat atau bukti usia, label, identitas, maupun kualitas citra tidak memadai, kasus berstatus *ditahan*; adjudikator yang ditunjuk pembimbing mencatat keputusan serta alasannya. Bila bukti usia/label atau otorisasi tetap tidak dapat ditegakkan, kasus tidak masuk manifest yang boleh dipakai. Peneliti tidak menyamakan label AI dengan putusan klinis. Tidak ada citra yang masuk pelatihan sebelum de-identifikasi diperiksa, izin penggunaan untuk penelitian kedua sumber dikonfirmasi, dan batas izin publikasi contoh citra dipisahkan dari izin pelatihan. **[MENUNGGU DOSPEM]**
-
-Sesudah keputusan manusia tersedia, manifest berversi dirancang mencatat ID citra anonim, sumber dan hash berkas, provenance serta pemetaan label, dasar dan presisi verifikasi usia tanpa mengekspos tanggal individual, `subject_group_id` atau komponen keterkaitan, status inklusi/karantina/eksklusi, alasan dan penelaah/adjudikator keputusan, versi aturan QC, serta riwayat perubahan dan persetujuan. Setiap revisi menghasilkan versi baru; versi lama tidak ditimpa. Daftar final baru dibekukan setelah kasus tertahan selesai dan otorisasi penelitian terverifikasi. `subject_group_id` dari metadata merupakan pengelompokan konservatif, bukan nomor pasien otoritatif; keterkaitan yang luput tetap dilaporkan sebagai keterbatasan. Seluruh kegiatan QC dan pembekuan ini masih **[MENUNGGU DOSPEM]** dan tidak dilakukan saat penyusunan draf.
-
-## 4.2 Perancangan Alur Sistem
-
-Gambar 4.1 memperlihatkan alur **bersyarat** setelah gerbang QC dan otorisasi terpenuhi. Audit keterkaitan dilakukan pada kedua sumber bersama-sama sebelum pembagian data; sesudah itu pelatihan dan validasi tetap terpisah per sumber. Setiap *checkpoint* sumber yang terpilih diterapkan pada data uji internal dan lintas sumber tanpa pelatihan ulang, hanya setelah seluruh protokol kedua sumber dibekukan secara global. Perbedaan performa antar-skenario bersifat deskriptif, bukan atribusi kausal pada satu faktor sumber.
+Aliran utama ditunjukkan pada **Gambar 4.1**. Data yang telah dipilih diperiksa keterkaitannya sebelum dipisahkan menjadi bagian latih, validasi, dan uji. Dua jalur pengembangan model kemudian dijalankan secara terpisah, masing-masing mencakup konfigurasi *baseline* dan penyesuaian hiperparameter. Data uji tidak melewati tahap pembaruan parameter atau pemilihan konfigurasi. Sesudah konfigurasi dan aturan analisis kedua jalur ditetapkan, *checkpoint* terpilih digunakan untuk menghasilkan prediksi pada empat skenario. Keluaran sistem mencakup probabilitas kelas, label prediksi, metrik klasifikasi, serta visualisasi Grad-CAM. Tidak terdapat model ketiga yang dilatih dengan menggabungkan kedua sumber.
 
 ```mermaid
 flowchart TD
-    A[QC manusia, izin, manifest final] --> B[Audit keterkaitan dua sumber]
-    B --> C[Split komponen bersama; subset per sumber]
-    C --> C1[FKG UB: train / validasi / test]
-    C --> C2[IIUM: train / validasi / test]
-    C1 --> D1[Praproses; augmentasi hanya train FKG UB]
-    C2 --> D2[Praproses; augmentasi hanya train IIUM]
-    D1 --> E1[EfficientNet-B4 FKG UB: baseline dan tuned]
-    D2 --> E2[EfficientNet-B4 IIUM: baseline dan tuned]
-    E1 --> F1[Checkpoint terpilih dari validasi FKG UB]
-    E2 --> F2[Checkpoint terpilih dari validasi IIUM]
-    F1 --> G[Pembekuan global kedua pipeline dan rencana analisis]
-    F2 --> G
-    G --> G1[Uji FKG UB dan uji IIUM]
-    G --> G2[Uji IIUM dan uji FKG UB]
-    G1 --> H[Metrik, pola kesalahan, dan Grad-CAM]
-    G2 --> H
+    A[Data OPG dewasa yang telah dipilih] --> B[Pemeriksaan keterkaitan citra pada kedua sumber]
+    B --> C[Pembagian berkelompok dengan target 70 / 15 / 15]
+    C --> F[Latih dan validasi FKG UB]
+    C --> I[Latih dan validasi IIUM]
+    C --> TF[Uji FKG UB dengan transformasi deterministik]
+    C --> TI[Uji IIUM dengan transformasi deterministik]
+    F --> MF[Praproses dan pengembangan model FKG UB]
+    I --> MI[Praproses dan pengembangan model IIUM]
+    MF --> CF[Checkpoint berdasarkan validasi FKG UB]
+    MI --> CI[Checkpoint berdasarkan validasi IIUM]
+    CF --> E12[E1 dan E2 menggunakan checkpoint FKG UB]
+    CI --> E34[E3 dan E4 menggunakan checkpoint IIUM]
+    CF -. Kesiapan jalur FKG UB .-> G[Keputusan kedua jalur selesai sebelum pengujian]
+    CI -. Kesiapan jalur IIUM .-> G
+    G -. Izin memulai evaluasi .-> E12
+    G -. Izin memulai evaluasi .-> E34
+    TF --> E12
+    TI --> E12
+    TF --> E34
+    TI --> E34
+    E12 --> O[Metrik klasifikasi dan Grad-CAM]
+    E34 --> O
 ```
 
-**Gambar 4.1 Alur perancangan pelatihan dan pengujian dua sumber**
+**Gambar 4.1 Rancangan Alur Pengembangan dan Pengujian Dua Model Sumber**
 
-Pada alur tersebut, satu masukan model adalah tensor citra tiga kanal berukuran 380 × 380 piksel dan satu keluaran model adalah *logit* untuk kelas positif. Data validasi dipakai untuk memilih konfigurasi serta *checkpoint*, sedangkan data uji dipakai hanya setelah semua keputusan pemilihan dikunci. Logit diubah menjadi probabilitas melalui sigmoid pada tahap inferensi; keputusan kelas dihasilkan dengan ambang yang ditetapkan sebelum pengujian. Keluaran lengkap sebuah sampel uji mencakup pengenal anonim, sumber, label acuan, skor probabilitas, prediksi kelas, dan status prediksi benar/salah. Informasi tersebut menjadi dasar evaluasi kuantitatif dan pemilihan kasus untuk Grad-CAM.
+Pada **Gambar 4.1**, panah penuh menunjukkan aliran data atau penggunaan model, sedangkan panah putus-putus menunjukkan ketergantungan keputusan sebelum evaluasi dimulai. Kedua *checkpoint* tetap menuju pasangan pengujiannya masing-masing; simpul kesiapan tidak menggabungkan bobot model atau data pelatihan. Setiap jalur pengembangan mencakup *baseline* dan konfigurasi hasil penyesuaian hiperparameter yang akan diulang pada tiga *seed* final. Rincian pengulangan tidak digambarkan sebagai kotak model terpisah agar diagram tetap memperlihatkan hubungan utama. Data uji menerima transformasi deterministik yang sama dengan data validasi dan tidak terhubung ke proses pemilihan konfigurasi.
 
-## 4.3 Perancangan Praproses dan Pembagian Data
+### 4.1.2 Perancangan Pembagian dan Praproses Data
 
-### 4.3.1 Transformasi citra
+Penyiapan data diawali dengan pemeriksaan konsistensi pengenal citra, asal sumber, label, usia, dan keterbacaan berkas terhadap daftar citra yang telah dipilih. Salinan berkas identik telah dikeluarkan pada tahap pembersihan, sedangkan keterkaitan antarcitra yang dipertahankan menjadi batasan pembagian data. Citra yang hampir sama atau memiliki keterkaitan subjek yang dapat ditelusuri ditempatkan dalam kelompok yang sama. Kelompok tersebut digunakan untuk mengurangi risiko kebocoran informasi, bukan untuk menyatakan bahwa seluruh identitas pasien telah terverifikasi. Pemeriksaan juga mencakup petunjuk nonanatomi, seperti teks label atau identitas yang masih tampak. Temuan yang memerlukan penanganan tambahan ditelaah sebelum penggunaan data, tanpa menentukan kelayakan citra dari prediksi model.
 
-Radiograf panoramik dari dua institusi dapat berbeda dalam rasio aspek, dimensi piksel, tingkat kecerahan, dan representasi kanal. Rancangan praproses dimulai dengan pemeriksaan orientasi serta area citra yang sah, kemudian menggunakan *padding* simetris bila diperlukan agar perubahan ukuran tidak merusak perbandingan bentuk rahang secara berlebihan. Citra diubah menjadi 380 × 380 piksel sesuai rancangan masukan EfficientNet-B4 pada proposal. Jika citra asal bersifat *grayscale*, kanal intensitas direplikasi menjadi tiga kanal untuk memenuhi bentuk masukan bobot pralatih; normalisasi mengikuti statistik bobot yang dipilih. Sebelum pengujian, contoh hasil transformasi dari **kedua** sumber harus diperiksa langsung untuk memastikan arkus gigi, maksila, dan mandibula tetap tampak serta tidak terpotong atau terdistorsi oleh penyesuaian persegi. Urutan, interpolasi, warna *padding*, dan aturan pemotongan tepi harus sama untuk seluruh sumber pada validasi dan pengujian; rinciannya **[PERLU DIKUNCI]** dan kelak dicatat pada Bab 5.
+Pembagian direncanakan secara berkelompok dengan target 70% untuk pelatihan, 15% untuk validasi, dan 15% untuk pengujian pada masing-masing sumber. Distribusi kelas diupayakan tetap terwakili, tetapi integritas kelompok didahulukan daripada persentase tepat. Seluruh anggota kelompok harus berada pada bagian yang sama, termasuk ketika keterkaitannya melintasi dua sumber. Aturan pembagian dan *seed* pembagian akan ditetapkan sebelum pelatihan, lalu digunakan secara tetap untuk seluruh konfigurasi dan *seed* pelatihan. Jumlah citra per bagian belum ditentukan pada tahap perancangan. Sesudah pembagian, pemeriksaan harus memastikan tidak ada citra atau kelompok yang melintasi batas latih, validasi, dan uji. Dukungan kedua kelas juga diperiksa sebelum model dikembangkan; pembagian tidak dipilih ulang karena skor model tidak sesuai harapan.
 
-**Tabel 4.2 Rancangan transformasi menurut subset**
+Transformasi citra dirancang menghasilkan masukan tiga kanal berukuran 380 × 380 piksel tanpa memotong anatomi secara otomatis. Setelah orientasi diperiksa, *padding* simetris digunakan untuk mempertahankan rasio aspek, kemudian citra diubah ukurannya. Citra *grayscale* direplikasi menjadi tiga kanal dan intensitas dinormalisasi sesuai bobot pralatih. Transformasi bawaan bobot EfficientNet-B4 memuat pemotongan pusat; penelitian ini tidak menerapkannya secara langsung karena menggunakan penyesuaian bidang citra dengan *padding*. Perbedaan itu merupakan pilihan praproses penelitian, bukan penggunaan identik seluruh transformasi bawaan ([Torchvision, tanpa tahun](https://docs.pytorch.org/vision/main/models/generated/torchvision.models.efficientnet_b4.html)). Aturan transformasi menurut bagian data ditunjukkan pada **Tabel 4.1**.
 
-| Langkah | Data pelatihan | Data validasi dan uji | Keterangan |
+**Tabel 4.1 Rancangan Transformasi Citra Menurut Bagian Data**
+
+| Transformasi | Data latih | Data validasi | Data uji |
 | --- | --- | --- | --- |
-| Pemeriksaan orientasi dan kelayakan file | Ya | Ya | Mengikuti manifest final |
-| Penyesuaian area/padding dan resize 380 × 380 | Ya | Ya | Aturan deterministik yang sama |
-| Replikasi kanal dan normalisasi | Ya | Ya | Sesuai bobot pralatih yang dikunci |
-| Rotasi/translasi serta kecerahan/kontras ringan | Direncanakan | Tidak | Rentang dan peluang [PERLU DIKUNCI] |
+| Pemeriksaan orientasi dan area citra dengan aturan yang sama | Ya | Ya | Ya |
+| *Padding* simetris dan perubahan ukuran menjadi 380 × 380 piksel | Ya | Ya | Ya |
+| Replikasi *grayscale* menjadi tiga kanal dan normalisasi bobot pralatih | Ya | Ya | Ya |
+| Rotasi dan translasi ringan | Ya | Tidak | Tidak |
+| Penyesuaian kecerahan dan kontras ringan | Ya | Tidak | Tidak |
 
-Augmentasi ringan dibatasi pada data pelatihan karena tujuannya menambah variasi yang mungkin muncul saat akuisisi tanpa mengubah struktur anatomi secara tidak wajar. Rotasi dan translasi yang terlalu besar, *flip* tanpa mempertimbangkan penanda kiri–kanan, atau perubahan kontras ekstrem dapat menciptakan citra yang tidak mewakili OPG klinis. Oleh karena itu, jenis, rentang, dan peluang augmentasi harus ditentukan sebelum melihat hasil data uji serta digunakan secara konsisten pada baseline dan model hasil tuning, kecuali bila augmentasi secara eksplisit dimasukkan ke ruang tuning. Bagian transformasi ini masih merupakan rancangan; tidak ada citra sumber yang diproses atau ditulis ulang untuk penyusunan draf bab ini.
+Augmentasi pada **Tabel 4.1** hanya diterapkan pada data latih. Rotasi, translasi, dan perubahan intensitas dibatasi agar tidak menghasilkan tampilan yang menyimpang secara berlebihan dari citra asal. Urutan, rentang, dan peluang augmentasi akan ditetapkan melalui pemeriksaan contoh hasil transformasi data latih sebelum pelatihan *baseline* dan pencarian hiperparameter dimulai. Aturan itu dibekukan untuk kedua sumber, seluruh kandidat pencarian, dan tiga *seed* final. Data validasi dan uji menerima transformasi deterministik yang sama, tanpa augmentasi acak atau penyesuaian statistik normalisasi dari data uji. Interpolasi, intensitas *padding*, dan statistik normalisasi juga ditetapkan sebelum pipeline pembanding digunakan. Seluruh transformasi dijalankan pada masukan model; berkas citra asal tetap dipertahankan sebagai sumber penelusuran.
 
-Sebagai pemeriksaan *shortcut* **langsung sebelum pelatihan/pengujian**, penelaah memeriksa ada tidaknya teks label kelas, identitas pasien, penanda institusi/perangkat, bingkai, atau tepi khas sumber yang dapat menjadi petunjuk nonanatomi. Pemeriksaan dilakukan menurut daftar periksa yang sama pada kedua sumber tanpa menggunakan prediksi atau skor uji. Aturan penutupan area (*masking*) yang konsisten atau eksklusi hanya boleh dipilih setelah penelaahan manusia, izin, dan pemeriksaan bahwa anatomi yang diperlukan tetap utuh; area, alasan, cakupan, dan versi aturan harus dicatat sebelum split dan diterapkan identik pada subset yang relevan. Jika petunjuk tidak dapat dihilangkan tanpa merusak anatomi atau anonimisasi gagal, citra/komponen terkait ditahan, bukan diam-diam dipakai. Ambang dan contoh aturan rinci masih **[MENUNGGU DOSPEM; PERLU DIKUNCI]**. Grad-CAM kelak hanya pelengkap, bukan pengganti audit langsung ini.
+### 4.1.3 Perancangan Model Klasifikasi EfficientNet-B4
 
-### 4.3.2 Pembagian berkelompok
+EfficientNet-B4 digunakan sebagai ekstraktor fitur dengan inisialisasi bobot pralatih ImageNet. Arsitektur ini menerapkan prinsip *compound scaling*, yaitu penyeimbangan kedalaman, lebar, dan resolusi jaringan, sebagaimana dibahas pada Bab II ([Tan dan Le, 2019](https://proceedings.mlr.press/v97/tan19a.html)). Kerangka ekstraksi fitur dipertahankan, sedangkan lapisan klasifikasi akhirnya disesuaikan untuk tugas biner. Model menerima tensor citra tiga kanal dan menghasilkan representasi fitur yang diteruskan ke kepala klasifikasi dengan satu keluaran *logit*. Seluruh parameter ekstraktor fitur dan kepala klasifikasi direncanakan turut diperbarui melalui *fine-tuning*. Penyesuaian ini merupakan penerapan model pralatih pada tugas penelitian, bukan pembentukan arsitektur atau algoritme generalisasi domain baru.
 
-Data tiap sumber direncanakan dibagi dengan target sekitar 70% pelatihan, 15% validasi, dan 15% pengujian, sesuai Bab 3 proposal. **Sebelum split kedua sumber**, semua kandidat citra yang diizinkan diaudit bersama melalui ID/metadata yang sah, hash identik, dan kriteria kemiripan visual yang ditetapkan sebelumnya. Hubungan yang terkonfirmasi membentuk komponen keterkaitan transitif lintas sumber: setiap citra dalam satu komponen wajib menerima penugasan subset global yang sama, walaupun sumbernya berbeda. Kecocokan yang meragukan, identitas atau label yang bertentangan, dan komponen yang tidak dapat ditempatkan tanpa melanggar pemisahan train/validasi/test masuk **karantina seluruh komponen** sampai adjudikasi manusia; jika tidak terselesaikan, komponen tidak dipakai, dengan alasan tercatat. Tidak ada pemecahan komponen atau pengecualian diam-diam demi memenuhi proporsi split. Aturan kecocokan, ambang kemiripan, dan kewenangan adjudikasi masih **[MENUNGGU DOSPEM; PERLU DIKUNCI]**.
+Agregasi fitur dirancang menggunakan *adaptive average pooling* dengan keluaran spasial 1 × 1, kemudian *flatten* membentuk vektor sepanjang jumlah kanal akhir. Kepala klasifikasi menggunakan *dropout* dan satu lapisan linear menuju satu *logit*, mengikuti susunan akhir implementasi Torchvision ([Torchvision, tanpa tahun](https://docs.pytorch.org/vision/main/_modules/torchvision/models/efficientnet.html)). Probabilitas *dropout* 0,4 direncanakan sebagai nilai awal bawaan B4, bukan hasil tuning. Nilai itu dikonfirmasi sebelum pencarian dan dipertahankan sama pada seluruh konfigurasi pembanding. Dimensi fitur akhir serta identitas bobot dan versi pustaka diverifikasi pada implementasi. Tidak ada sigmoid pada kepala yang digunakan untuk menghitung BCE berbasis *logit*.
 
-Sesudah audit tersebut, pembagian berkelompok dilakukan dengan upaya mempertahankan distribusi label per sumber. Pemisahan komponen didahulukan daripada persentase tepat, sehingga komposisi akhir dapat bergeser dari 70/15/15. Bila jumlah kasus/grup yang tersisa tidak memungkinkan validasi dan pengujian yang bermakna di kedua sumber, penelitian tidak memaksakan split; rancangan dikembalikan kepada pembimbing sebelum pelatihan.
-
-Satu *split seed* tetap—nilai 42 tercantum pada proposal—direncanakan untuk manifest split, sedangkan seed pelatihan mengubah komponen acak pelatihan, **bukan** data uji. Sebelum manifest dipakai, pemeriksaan otomatis harus membuktikan bahwa tidak ada komponen terkait, ID, atau hash yang melintasi subset secara global, termasuk pasangan FKG UB–IIUM; kegagalan pemeriksaan menghentikan pipeline dan mengarantina komponen terkait untuk adjudikasi. Audit ini tidak menjamin semua hubungan subjek terdeteksi. Jumlah citra dan grup per sumber×subset×label serta hash/versi manifest baru dilaporkan setelah keputusan QC manusia. **[MENUNGGU DOSPEM]**
-
-### 4.3.3 Isolasi sumber target
-
-Untuk model FKG UB, hanya FKG UB train dan validasi yang digunakan saat pembaruan parameter, pencarian *hyperparameter*, pemilihan *checkpoint*, dan penentuan ambang apabila ambang dikalibrasi. IIUM test baru dipakai pada evaluasi lintas sumber model tersebut. Aturan simetris berlaku untuk model IIUM, yang dikembangkan pada IIUM train/validasi dan diuji pada FKG UB test. Penggunaan subset uji lintas sumber yang sama dengan subset uji internal model lain tidak membuat model sumber tunggal melihat data targetnya, tetapi seluruh keputusan proyek harus dibuat sebelum meninjau skor uji agar hasil pengujian tidak memengaruhi desain eksperimen berikutnya.
-
-## 4.4 Perancangan Arsitektur EfficientNet-B4
-
-### 4.4.1 Backbone dan kepala klasifikasi
-
-EfficientNet-B4 digunakan sebagai *backbone* ekstraksi fitur, dengan bobot pralatih pada ImageNet sebagai titik awal *transfer learning*. Keluarga EfficientNet menggunakan *compound scaling* untuk menyeimbangkan kedalaman, lebar, dan resolusi jaringan (Tan dan Le, 2019). Pada penelitian ini, lapisan klasifikasi bawaan untuk kelas ImageNet diganti dengan kepala klasifikasi biner yang menghasilkan satu *logit*. Seluruh *backbone* direncanakan untuk dapat di-*fine-tune*, sedangkan konfigurasi pembekuan sementara lapisan—jika akhirnya dipakai—harus dicatat sebagai keputusan eksperimen, bukan diasumsikan dari istilah *transfer learning* saja.
+Hubungan keluaran model, fungsi objektif, dan inferensi ditunjukkan pada **Gambar 4.2**. Saat pelatihan, *logit* dan label digunakan untuk menghitung BCE tanpa pembobotan kelas. Gradien fungsi objektif menjadi dasar pembaruan parameter oleh Adam. Saat inferensi, pembaruan parameter tidak dilakukan; *logit* dipetakan menjadi probabilitas menggunakan sigmoid dan dibandingkan dengan ambang tetap 0,5. Pemisahan kedua jalur penting agar keluaran probabilitas tidak diperlakukan sebagai masukan fungsi objektif berbasis *logit* atau menyebabkan penerapan sigmoid dua kali. Pengodean label mengikuti Bab III, yaitu perempuan sebagai 0 dan laki-laki sebagai 1. Pengodean itu merupakan konvensi komputasi yang dipertahankan pada seluruh model.
 
 ```mermaid
-flowchart LR
-    I[OPG 3 × 380 × 380] --> B[Backbone EfficientNet-B4 pralatih]
-    B --> P[Representasi fitur / pooling akhir]
-    P --> C[Kepala klasifikasi biner]
-    C --> Z[Satu logit z]
-    Z --> L[BCE dengan logits saat pelatihan]
-    Z --> S[Sigmoid dan ambang saat inferensi]
+flowchart TD
+    X[Tensor OPG 3 x 380 x 380] --> F[Ekstraksi fitur EfficientNet-B4]
+    F --> P[Adaptive average pooling 1 x 1 dan flatten]
+    P --> H[Dropout dan lapisan linear biner]
+    H --> Z[Satu logit]
+    Z --> L[BCE berbasis logit saat pelatihan]
+    Y[Label acuan] --> L
+    L --> A[Gradien dan pembaruan parameter oleh Adam]
+    A -. Pembaruan bobot model .-> F
+    A -. Pembaruan bobot kepala .-> H
+    Z --> S[Sigmoid saat inferensi]
+    S --> T[Ambang tetap 0,5]
+    T --> K[Prediksi perempuan atau laki-laki]
 ```
 
-**Gambar 4.2 Rancangan arsitektur klasifikasi biner**
+**Gambar 4.2 Aliran Fitur, Fungsi Objektif, dan Prediksi Kelas**
 
-Gambar 4.2 menunjukkan komponen yang relevan untuk tugas penelitian tanpa menyalin seluruh lapisan internal EfficientNet-B4. Bentuk dan nama modul akhir, pustaka beserta versinya, identitas serta versi bobot pralatih, dan transformasi yang benar-benar digunakan **belum dipastikan**; semuanya harus dipin setelah implementasi dan dicatat pada Bab 5 serta log eksperimen. Statistik normalisasi harus sesuai bobot yang akhirnya dipilih. Penyesuaian *padding* OPG merupakan pilihan penelitian tersendiri, bukan otomatis sama dengan transformasi klasifikasi ImageNet bawaan.
+Untuk citra $x_i$, keluaran model dinyatakan sebagai $z_i=f_{\theta}(x_i)$ dan probabilitas kelas laki-laki sebagai $p_i=\sigma(z_i)$. Nilai $p_i\geq0{,}5$ menghasilkan prediksi laki-laki, sedangkan nilai yang lebih kecil menghasilkan prediksi perempuan. Dalam PyTorch, BCE dirancang dihitung langsung melalui fungsi BCE berbasis *logit*, yang menggabungkan sigmoid dan BCE secara stabil ([PyTorch, tanpa tahun](https://docs.pytorch.org/docs/main/generated/torch.nn.BCEWithLogitsLoss.html)). Sigmoid terpisah hanya digunakan ketika probabilitas diperlukan untuk inferensi atau evaluasi. Keluaran tersebut merupakan skor model terhadap label metadata, bukan pengukuran biologis langsung atau probabilitas klinis yang telah dikalibrasi. Perhitungan numerik ilustratif dipisahkan dari uraian alur agar tidak disamakan dengan hasil pengujian.
 
-### 4.4.2 Keluaran biner dan fungsi loss
+### 4.1.4 Perancangan Pelatihan dan Penyesuaian Hiperparameter
 
-Untuk konsistensi dengan Bab 2, label laki-laki dirancang sebagai kelas positif $y=1$ dan perempuan sebagai $y=0$. Pemilihan tersebut hanya konvensi pengodean dan tidak menyatakan tingkat kepentingan klinis suatu kelas. Jika $f_{\theta}(x_i)$ adalah keluaran model untuk citra $x_i$, maka *logit* dan probabilitas prediksi kelas positif dinyatakan sebagai $z_i=f_{\theta}(x_i)$ dan $p_i=\sigma(z_i)=1/(1+e^{-z_i})$. Prediksi kelas diperoleh dengan membandingkan $p_i$ dengan ambang $\tau$ yang diputuskan dari protokol pengembangan, bukan dari data uji.
+Pelatihan direncanakan menggunakan GPU NVIDIA L40 yang tersedia pada server FILKOM. Sebelum pelatihan *baseline* dan pencarian hiperparameter, uji singkat pada data latih akan digunakan untuk mengukur kebutuhan memori, waktu pemrosesan, serta keterbacaan aliran masukan. Pengukuran ini bertujuan menetapkan konfigurasi komputasi yang dapat dijalankan secara konsisten, bukan memilih konfigurasi berdasarkan data uji. *Batch size* awal 16 akan dibandingkan dengan ukuran 8 dan 32 sepanjang kapasitas perangkat memungkinkan. Penggunaan *automatic mixed precision* juga akan diuji sebagai pilihan efisiensi implementasi ([PyTorch, tanpa tahun](https://docs.pytorch.org/tutorials/recipes/recipes/amp_recipe.html)). Ukuran yang dipilih dibekukan setelah uji perangkat dan digunakan bersama pada kedua sumber, seluruh kandidat pencarian, serta tiga *seed* final.
 
-Fungsi objektif biner secara matematis adalah *binary cross-entropy* (BCE), yaitu
+Konfigurasi *baseline* berfungsi sebagai acuan yang ditentukan sebelum pencarian hiperparameter. Rancangan awal menggunakan Adam dengan *learning rate* $10^{-4}$, tanpa *weight decay*, batas 25 *epoch*, serta penghentian dini ketika skor validasi tidak membaik selama lima *epoch*. Nilai itu merupakan titik awal rancangan, bukan hasil penentuan konfigurasi terbaik pada data OPG penelitian. **Tabel 4.2** memisahkan komponen yang ditetapkan oleh proposal dari komponen numerik yang masih perlu dikonfirmasi. Batas *epoch* dan *patience* harus ditetapkan sebelum pencarian dimulai dan tidak diubah setelah melihat skor uji. Perhatian khusus diberikan kepada validasi FKG UB yang relatif kecil, sehingga perubahan beberapa prediksi dapat memengaruhi skor secara nyata.
 
-$$
-\mathcal{L}_{\mathrm{BCE}}=-\frac{1}{N}\sum_{i=1}^{N}\left[y_i\log(p_i)+(1-y_i)\log(1-p_i)\right].
-$$
+**Tabel 4.2 Parameter Tetap dan Rancangan Awal Pelatihan**
 
-Dalam implementasi PyTorch, rancangan yang disarankan adalah menghitung `BCEWithLogitsLoss` langsung dari $z_i$ dan label $y_i$, lalu menerapkan sigmoid hanya saat diperlukan untuk interpretasi probabilitas dan metrik. Modul tersebut menggabungkan sigmoid dan BCE dalam perhitungan yang lebih stabil secara numerik dibandingkan menerapkannya sebagai dua operasi terpisah (PyTorch, dokumentasi `BCEWithLogitsLoss`). Rancangan ini tetap sejalan dengan penjelasan konseptual BCE pada Bab 2 dan proposal, tetapi Bab 3 perlu disunting agar bentuk keluaran, nama fungsi yang diimplementasikan, serta tahap sigmoid dinyatakan konsisten. Tidak ada pembobotan kelas atau resampling pada rancangan dasar, sesuai batasan proposal yang perlu dirumuskan dengan lebih presisi.
-
-## 4.5 Perancangan Pelatihan, Tuning, dan Pemilihan Model
-
-### 4.5.1 Konfigurasi dasar
-
-Dua keluarga model direncanakan: model yang dikembangkan dari FKG UB dan model yang dikembangkan dari IIUM. Di setiap sumber terdapat konfigurasi **baseline** dan konfigurasi hasil *hyperparameter tuning*. Definisi label, arsitektur inti, transformasi deterministik, manifest split, dan data uji harus dipertahankan sama untuk perbandingan baseline–tuned; hanya komponen yang didaftarkan dalam ruang pencarian boleh berbeda. Proposal menyebut optimizer Adam dengan *learning rate* awal $1\times10^{-4}$; ini adalah titik acuan baseline yang masih harus dituangkan bersama parameter lain dalam protokol final. *Batch size*, jumlah epoch maksimum, *weight decay*, *dropout* kepala, aturan *early stopping*, dan *scheduler* bukan fakta pelaksanaan. Seluruhnya **[PERLU DIKUNCI]** sebelum pencarian dimulai.
-
-**Tabel 4.3 Parameter yang harus dikunci sebelum eksperimen**
-
-| Komponen | Baseline rancangan | Ruang tuning/rincian yang belum dikunci |
+| Komponen | Nilai atau aturan | Kedudukan dalam rancangan |
 | --- | --- | --- |
-| Backbone dan bobot | EfficientNet-B4, bobot ImageNet | Versi bobot/pustaka [PERLU DIKUNCI] |
-| Kepala klasifikasi | Satu logit biner | Struktur/dropout [PERLU DIKUNCI] |
-| Loss | BCE tanpa pembobotan | Tetap sama pada baseline dan tuned |
-| Optimizer | Adam | Parameter optimizer yang ikut dicari [PERLU DIKUNCI] |
-| Learning rate | $1\times10^{-4}$ sebagaimana proposal | Kandidat/rentang [PERLU DIKUNCI] |
-| Batch size, epoch, patience, scheduler | [PERLU DIKUNCI] | Kandidat, batas komputasi, dan kebijakan terminasi [PERLU DIKUNCI] |
-| Split | Komponen keterkaitan lintas sumber terpisah; target 70/15/15; seed 42 dari proposal | Manifest final [MENUNGGU DOSPEM] |
-| Seed pencarian dan pelatihan final | Beberapa seed; tiga run final per konfigurasi sesuai proposal | Nilai, urutan, dan kemungkinan pemakaian ulang seed [PERLU DIKUNCI] |
-| Seleksi dan inferensi | Metrik validasi, *checkpoint*, ambang | Aturan pemecah seri/kalibrasi [PERLU DIKUNCI] |
+| Arsitektur dan inisialisasi | EfficientNet-B4 pralatih ImageNet dengan satu *logit* | Tetap sesuai proposal |
+| Ukuran masukan | Tiga kanal, 380 × 380 piksel | Tetap sesuai proposal |
+| Optimisasi dan fungsi objektif | Adam dan BCE tanpa pembobotan kelas | Tetap sesuai proposal |
+| Metrik pemilihan | *Balanced accuracy* validasi sumber pelatihan | Tetap sesuai proposal |
+| Ambang prediksi | 0,5 | Tetap sesuai proposal |
+| Kepala klasifikasi | Agregasi rata-rata adaptif, *flatten*, *dropout*, dan linear satu *logit* | Rancangan penerapan model pralatih |
+| Probabilitas *dropout* | 0,4 | Rancangan awal; tetap pada konfigurasi pembanding |
+| *Learning rate baseline* | $10^{-4}$ | Rancangan awal |
+| *Weight decay baseline* | 0 | Rancangan awal |
+| *Batch size* | 16; pembanding uji perangkat 8 dan 32 | Dikonfirmasi melalui uji perangkat |
+| Batas pelatihan dan *patience* | 25 *epoch* dan 5 *epoch* | Rancangan awal; ditetapkan sebelum pencarian |
+| Ruang pencarian awal | *Learning rate* $\{3\times10^{-5},10^{-4}\}$ dan *weight decay* $\{0,10^{-4}\}$ | Empat kandidat per sumber; belum hasil pencarian |
+| Pengulangan final | Tiga *seed* pelatihan pada pembagian tetap | Tetap sesuai proposal; nilai *seed* ditetapkan sebelum pelatihan |
 
-### 4.5.2 Pencarian hyperparameter tanpa menggunakan data uji
+Penyesuaian hiperparameter dirancang menggunakan ruang pencarian terbatas pada **Tabel 4.2**. Setiap kandidat dimulai dari bobot pralatih yang sama dan dikembangkan hanya pada data latih sumber yang bersangkutan. Data validasi sumber digunakan untuk menilai kandidat, sedangkan data dari sumber tujuan tidak dijadikan sinyal pemilihan model. *Seed* pencarian, jumlah pengulangan pencarian, anggaran percobaan, serta aturan pemecah seri akan ditetapkan sebelum pencarian dijalankan. Ruang pencarian tidak diperluas berdasarkan hasil uji. Jika konfigurasi *baseline* tetap menjadi pilihan terbaik, hasil itu dilaporkan secara terbuka; istilah hasil penyesuaian hiperparameter tidak berarti peningkatan kinerja pasti terjadi.
 
-Pencarian *hyperparameter* dilakukan terpisah pada FKG UB dan IIUM, masing-masing hanya dengan train/validasi sumbernya. Urutan protokol yang harus dibekukan ialah: (1) menyetujui manifest, aturan praproses, dan baseline lengkap; (2) menetapkan kandidat beserta urutan/algoritme pencarian, anggaran percobaan dan komputasi yang sebanding per sumber, daftar seed pencarian, metrik serta ambang validasi untuk seleksi, aturan pemecah seri, dan kebijakan kegagalan; (3) menjalankan kandidat pada train dan menilai *checkpoint* pada validasi sumber dengan aturan identik; (4) memilih konfigurasi dari ringkasan validasi yang telah ditetapkan, bukan satu seed yang kebetulan terbaik; lalu (5) membekukan konfigurasi sebelum run final dan sebelum pengujian. Kandidat yang mungkin mencakup *learning rate*, *weight decay*, atau kapasitas kepala, tetapi nilai/rentang, apakah augmentasi ikut dicari, dan jumlah trial semuanya **[PERLU DIKUNCI]**. Baseline juga mengikuti anggaran epoch dan kriteria *checkpoint* yang dinyatakan jelas, sehingga perbandingan tidak diam-diam menguntungkan satu konfigurasi.
+Pemilihan model dibedakan menjadi pemilihan *checkpoint* dalam satu percobaan dan pemilihan konfigurasi di antara kandidat. Rancangan awal pencarian menggunakan satu *seed* yang sama untuk setiap kandidat pada kedua sumber; nilainya ditetapkan sebelum pencarian dan dibedakan dari daftar tiga *seed* final. Skor kandidat adalah *balanced accuracy* validasi dari *checkpoint* terpilih, bukan skor uji atau skor pelatihan. Konfigurasi dengan skor tertinggi dipilih per sumber. Jika skor sama, BCE validasi dari *checkpoint* tersebut yang lebih rendah didahulukan, kemudian urutan kandidat yang telah ditetapkan sebelum pencarian. Apabila pencarian akhirnya menggunakan beberapa *seed*, pemilihan didasarkan pada rerata skor validasi dari daftar *seed* yang sama; perubahan rancangan itu ditetapkan sebelum pencarian dimulai.
 
-Setiap kandidat menggunakan daftar seed pencarian yang sama dan urutan yang dicatat; apakah daftar itu berbeda dari tiga seed run final ditetapkan di muka. Hasil setiap kandidat diringkas menurut aturan agregasi validasi yang sama **[PERLU DIKUNCI]**. Bila *balanced accuracy* dipilih untuk seleksi, definisi metrik, penanganan nilai tak terdefinisi, dan ambang harus tetap selama pencarian. Gagal teknis dibedakan dari hasil validasi yang rendah: sebab dan sumber daya yang dipakai dicatat; percobaan yang gagal hanya dapat diulang dengan konfigurasi/seed yang sama menurut batas ulang pra-tetap, sedangkan kegagalan permanen mengikuti aturan kandidat berikutnya atau penghentian yang sudah didaftarkan, **bukan** diganti selektif setelah melihat skor. Anggaran, batas ulang, dan aturan kandidat tidak valid masih **[PERLU DIKUNCI]**. Data uji tidak digunakan untuk menyeleksi kandidat, epoch, augmentasi, ambang, atau keputusan mengulang run.
+Pada setiap pelatihan, *checkpoint* dipilih berdasarkan *balanced accuracy* validasi sumber tertinggi. Rancangan pemecah seri menggunakan BCE validasi yang lebih rendah, kemudian *epoch* lebih awal jika keduanya sama. Penghentian dini dipantau melalui perbaikan metrik utama, sementara BCE turut dicatat untuk memeriksa kestabilan pelatihan. Aturan tersebut, termasuk penanganan percobaan gagal, akan dikunci sebelum digunakan. Setelah pemilihan konfigurasi, *baseline* dan konfigurasi hasil penyesuaian direncanakan dilatih kembali dari inisialisasi pralatih pada tiga *seed* final. Perubahan *seed* memengaruhi komponen acak pelatihan, bukan pembagian data uji. Seluruh keputusan pengembangan pada kedua sumber harus selesai sebelum prediksi pada data uji diperiksa.
 
-Penggunaan satu set validasi untuk tuning, pemilihan epoch/*checkpoint*, dan kemungkinan kalibrasi ambang dapat membuat estimasi validasi optimistis. Sebelum pencarian harus diputuskan apakah tersedia pemisahan pengembangan untuk kalibrasi atau prosedur lain yang layak; jika tidak, keterbatasan seleksi berulang pada validasi dinyatakan eksplisit dan data uji tetap hanya dibuka sekali setelah pembekuan global. Tidak ada klaim bahwa tuning menjamin peningkatan pada sumber lain.
+### 4.1.5 Perancangan Pengujian dan Evaluasi
 
-### 4.5.3 Replikasi seed dan checkpoint
+Pengujian dirancang menggunakan empat skenario pada **Tabel 4.3**. Sumber pelatihan menunjukkan institusi asal data latih dan validasi yang akan digunakan untuk mengembangkan model, sedangkan sumber pengujian menunjukkan asal bagian uji yang akan disisihkan melalui pembagian data. Pada pengujian lintas sumber, model tidak menggunakan seluruh koleksi sumber tujuan; model menerima bagian uji sumber tujuan yang sama dengan bagian uji internal model dari sumber tersebut. Dengan demikian, E1 dan E4 menggunakan bagian uji FKG UB yang sama, sedangkan E2 dan E3 menggunakan bagian uji IIUM yang sama. Penggunaan bagian uji bersama tidak mengubah larangan memakainya untuk pemilihan konfigurasi.
 
-Proposal merencanakan tiga *random seed* untuk menilai variasi pelatihan. Satu manifest split tetap dipakai untuk semua run final; tiga nilai seed pelatihan yang sama dipasangkan antara baseline dan tuned pada kedua sumber. Nilai spesifik, urutan, dan kebijakan seed pencarian masih **[PERLU DIKUNCI]**. Penyelarasan seed memudahkan perbandingan berpasangan tetapi tidak menjamin hasil identik lintas GPU; versi perangkat lunak, identitas bobot, pengaturan determinisme, dan perangkat keras harus direkam setelah implementasi.
+**Tabel 4.3 Rancangan Pengujian Internal dan Lintas Sumber**
 
-Setiap run menyimpan *checkpoint* yang dipilih menurut metrik validasi, minimum epoch, *patience*, dan pemecah seri yang dibekukan; jika ambang dikalibrasi, aturan dan subset validasinya juga dibekukan sebelum tes. Satu *checkpoint* dan satu ambang per run digunakan untuk kedua skenario uji yang bersesuaian. Pada Bab 6, semua seed, rerata, dan simpangan baku dilaporkan; hanya menampilkan seed terbaik akan mengaburkan variasi. Dengan dua sumber, dua konfigurasi final, dan tiga seed, rancangan menghasilkan **12 run pelatihan final** di luar pencarian *hyperparameter*. Ini hitungan rancangan, bukan run yang telah dilakukan.
+| Skenario | Sumber pelatihan dan validasi | Bagian data uji | *Checkpoint* yang digunakan | Jenis pengujian |
+| --- | --- | --- | --- | --- |
+| E1 | FKG UB | Uji FKG UB | Model FKG UB pada konfigurasi dan *seed* tertentu | Internal |
+| E2 | FKG UB | Uji IIUM | Sama dengan E1 | Lintas sumber |
+| E3 | IIUM | Uji IIUM | Model IIUM pada konfigurasi dan *seed* tertentu | Internal |
+| E4 | IIUM | Uji FKG UB | Sama dengan E3 | Lintas sumber |
 
-## 4.6 Perancangan Skenario Pengujian
+Untuk setiap konfigurasi dan *seed*, pasangan E1–E2 menggunakan model serta ambang prediksi yang sama; prinsip yang sama berlaku pada E3–E4. Tidak dilakukan pelatihan ulang, *fine-tuning*, perubahan normalisasi berdasarkan sumber tujuan, atau penyesuaian ambang dari data uji. Kombinasi dua sumber pelatihan, dua konfigurasi, dan tiga *seed* menghasilkan rencana 12 pelatihan final serta 24 evaluasi skenario, di luar pencarian hiperparameter. Jika konfigurasi terpilih identik dengan *baseline*, kesamaan itu harus dijelaskan dan tidak diperlakukan sebagai bukti dua metode yang berbeda. Jumlah pelatihan yang benar-benar dilakukan dan berhasil akan dicatat pada implementasi, bukan dinyatakan sebagai hasil pada bab perancangan.
 
-Empat skenario pada Tabel 4.4 membandingkan performa model pada sumber pengembangan sendiri dan pada sumber lain. E1 dan E3 merupakan pengujian internal, sedangkan E2 dan E4 lintas sumber tanpa pelatihan ulang, penyesuaian normalisasi menggunakan data target, atau pemilihan ambang berdasarkan label target. **Sebelum satu pun E1–E4 dibuka**, selain persetujuan desain dan gerbang data pada pembuka bab, harus ada satu pembekuan global yang mencakup kedua manifest/split, keputusan QC dan *shortcut*, pemetaan label, seluruh praproses, konfigurasi baseline dan tuned, daftar seed, seluruh *checkpoint* dan ambang, matriks skenario, **perbandingan atau inferensi primer (atau keputusan bahwa semua perbandingan deskriptif)**, metrik, aturan nilai tak terdefinisi, interval ketidakpastian, serta pemilihan Grad-CAM. Identitas versi dan waktu pembekuan dicatat. Pengujian E1 tidak boleh dipakai untuk mengubah pipeline IIUM sebelum E2–E4, atau sebaliknya. **[MENUNGGU DOSPEM; PERLU DIKUNCI]**
+Keluaran evaluasi memuat *balanced accuracy* sebagai metrik utama, disertai *accuracy*, *precision*, *recall/sensitivity*, *specificity*, F1-*score*, AUC-ROC, serta matriks kebingungan. Definisi mengikuti Bab II dan format pencatatan mengacu pada **Tabel 3.2**. Jumlah citra uji per kelas turut dilaporkan agar nilai agregat tidak dibaca tanpa konteks dukungan kelas. AUC-ROC dihitung dari probabilitas, sedangkan metrik berbasis label menggunakan ambang 0,5. Nilai yang tidak terdefinisi dinyatakan NA beserta alasannya. F1 dihitung langsung dari TP, FP, dan FN sehingga nilai nol tidak disamakan dengan kondisi penyebut nol. Ketentuan ini diterapkan secara konsisten pada seluruh skenario.
 
-**Tabel 4.4 Matriks pengujian model**
+Analisis utama mendeskripsikan selisih *balanced accuracy* E1–E2 dan E3–E4 pada konfigurasi serta *seed* yang sama. Nilai positif menunjukkan kinerja internal lebih tinggi pada pasangan itu, bukan besarnya efek kausal perpindahan perangkat atau institusi. Perbandingan *baseline* dan hasil penyesuaian menjadi analisis pendukung pada bagian uji yang sama. Metrik setiap skenario dan tiga selisih berpasangan diringkas secara terpisah melalui rerata dan simpangan baku antar-*seed*. Ringkasan itu menggambarkan variasi pelatihan pada satu pembagian tetap, bukan ketidakpastian akibat seluruh kemungkinan pembagian atau sampel populasi. Penelitian tidak menyatakan signifikansi statistik tanpa rancangan inferensi tersendiri. Analisis kesalahan melalui matriks kebingungan melengkapi skor agregat, terutama ketika bagian uji FKG UB memiliki jumlah citra terbatas.
 
-| ID | Sumber pelatihan dan validasi | Data uji | Jenis evaluasi |
+### 4.1.6 Perancangan Visualisasi Grad-CAM
+
+Grad-CAM digunakan untuk menyajikan peta aktivasi yang berkaitan dengan skor kelas pada lapisan konvolusional model. Pendekatan ini memanfaatkan gradien skor target terhadap representasi spasial untuk membentuk visualisasi lokasi secara kasar, sebagaimana dijelaskan oleh [Selvaraju et al. (2017)](https://openaccess.thecvf.com/content_iccv_2017/html/Selvaraju_Grad-CAM_Visual_Explanations_ICCV_2017_paper.html). Lapisan target dirancang dari bagian konvolusional terakhir yang masih mempertahankan peta spasial. Lapisan yang sama digunakan pada seluruh model agar perbandingan tidak berubah akibat pilihan lokasi ekstraksi. Nama lapisan, interpolasi, skala warna, dan transparansi visualisasi akan ditetapkan pada implementasi. Kesesuaian posisi peta terhadap citra hasil praproses diperiksa sebelum contoh ditampilkan.
+
+Pemilihan contoh akan dilakukan sesudah bagian uji ditetapkan dan sebelum prediksi diperiksa. Dari setiap sumber akan dipilih dua citra perempuan dan dua citra laki-laki berdasarkan urutan SHA-256 yang dihitung dari identitas sumber dan citra, sehingga diperoleh delapan citra unik. Citra yang sama dipakai untuk membandingkan konfigurasi *baseline* dan hasil penyesuaian, serta model dari kedua sumber yang diterapkan pada citra tersebut. Visualisasi menggunakan *seed* pelatihan pertama yang ditetapkan sebelum pelatihan, bukan *seed* yang dipilih karena menghasilkan skor atau peta paling menarik. Kelas target mengikuti label acuan. Pada kepala satu *logit*, skor target dirancang sebagai $z$ untuk laki-laki dan $-z$ untuk perempuan, dengan kesesuaian implementasi diperiksa sebelum analisis.
+
+Setiap contoh akan didokumentasikan bersama citra hasil praproses, peta aktivasi, *overlay*, label acuan, prediksi, probabilitas, sumber, konfigurasi, dan *seed*. Perbandingan utama mempertahankan kelas target yang sama walaupun prediksi antarmodel berbeda; peta kelas acuan pada kasus salah tidak boleh disebut penjelasan kelas yang diprediksi tanpa keterangan tambahan. Interpretasi diarahkan pada area yang tampak memiliki aktivasi, termasuk wilayah anatomi dan bagian nonanatomi. Delapan contoh bersifat ilustratif, bukan dasar untuk menyimpulkan mekanisme anatomis secara umum. Tanpa anotasi struktur atau penilaian pakar, Grad-CAM tidak membuktikan lokasi biologis penentu jenis kelamin, tidak menggantikan pemeriksaan kebocoran informasi, dan tidak membenarkan atribusi kausal perbedaan performa kepada perangkat radiografi.
+
+## 4.2 Perhitungan Manual
+
+Perhitungan manual disusun menggunakan contoh berdimensi kecil untuk menelusuri operasi utama EfficientNet-B4, mulai dari masukan hingga gradien kembali ke konvolusi awal. Seluruh nilai merupakan data dan parameter sintetis, bukan radiograf, bobot pralatih, atau hasil eksperimen penelitian. Contoh memuat konvolusi, normalisasi, SiLU, ekspansi kanal, konvolusi *depthwise*, *squeeze-and-excitation*, proyeksi, residual, *stochastic depth*, *pooling*, *dropout*, kepala linear, BCE, serta pembaruan Adam. Operasi berulang diwakili satu blok kecil; perubahan dimensi jaringan B4 sebenarnya dijelaskan terpisah. Penyederhanaan angka ini tidak menjadi perubahan arsitektur yang digunakan dalam penelitian. Angka antara dihitung dengan presisi lebih tinggi daripada pembulatan pada tabel.
+
+### 4.2.1 Pemetaan EfficientNet-B4 dan Penetapan Contoh Kecil
+
+Pemetaan pada **Tabel 4.4** menunjukkan jalur dimensi EfficientNet-B4 yang direncanakan menerima tiga kanal berukuran 380 × 380. Konfigurasi kanal dan pengulangan mengikuti implementasi Torchvision; penyeimbangan ukuran jaringan mengacu pada Tan dan Le (2019). Tabel menunjukkan bentuk keluaran setelah seluruh blok pada suatu tahap, sedangkan langkah spasial menunjukkan *stride* blok pertama. Blok berikutnya mempertahankan ukuran spasial. Kepala ImageNet diganti dengan satu keluaran biner sesuai rancangan penelitian. Dimensi tersebut merupakan spesifikasi rancangan yang perlu diperiksa pada implementasi, bukan hasil pelatihan ([Tan dan Le, 2019](https://proceedings.mlr.press/v97/tan19a.html); [Torchvision, tanpa tahun](https://docs.pytorch.org/vision/main/_modules/torchvision/models/efficientnet.html)).
+
+**Tabel 4.4 Pemetaan Tahap EfficientNet-B4 untuk Masukan 380 × 380**
+
+| Tahap | Operasi utama | Rasio ekspansi | Kernel | *Stride* pertama | Pengulangan | Keluaran C × H × W |
+| --- | --- | --- | --- | --- | --- | --- |
+| Masukan | Tensor citra | — | — | — | — | 3 × 380 × 380 |
+| Konvolusi awal | Konvolusi, BN, SiLU | — | 3 × 3 | 2 | 1 | 48 × 190 × 190 |
+| Tahap 1 | MBConv | 1 | 3 × 3 | 1 | 2 | 24 × 190 × 190 |
+| Tahap 2 | MBConv | 6 | 3 × 3 | 2 | 4 | 32 × 95 × 95 |
+| Tahap 3 | MBConv | 6 | 5 × 5 | 2 | 4 | 56 × 48 × 48 |
+| Tahap 4 | MBConv | 6 | 3 × 3 | 2 | 6 | 112 × 24 × 24 |
+| Tahap 5 | MBConv | 6 | 5 × 5 | 1 | 6 | 160 × 24 × 24 |
+| Tahap 6 | MBConv | 6 | 5 × 5 | 2 | 8 | 272 × 12 × 12 |
+| Tahap 7 | MBConv | 6 | 3 × 3 | 1 | 2 | 448 × 12 × 12 |
+| Konvolusi akhir | Konvolusi, BN, SiLU | — | 1 × 1 | 1 | 1 | 1.792 × 12 × 12 |
+| Agregasi dan kepala | *Pooling*, *flatten*, *dropout*, linear | — | — | — | — | Vektor 1.792 → satu *logit* |
+
+MBConv pada rasio ekspansi 1 tidak memerlukan konvolusi ekspansi tambahan. Jalur residual hanya digunakan ketika *stride* bernilai 1 dan jumlah kanal masuk sama dengan kanal keluar. Pada keadaan lain, keluaran blok diteruskan tanpa penjumlahan dengan masukan. Konvolusi *depthwise* memproses kanal secara terpisah, sedangkan konvolusi 1 × 1 menghubungkan kanal. Dengan demikian, satu blok perwakilan tidak memiliki bentuk tensor yang identik dengan seluruh tahap B4, tetapi dapat memperlihatkan jenis operasi dan aliran gradien yang sama. Contoh berikut memilih bentuk yang memungkinkan residual agar kedua jalur gradien dapat dihitung, tanpa mengklaim mewakili semua blok secara numerik.
+
+Masukan sintetis terdiri atas satu sampel dengan tiga kanal yang mempunyai nilai sama, sehingga menyerupai replikasi intensitas menjadi tiga kanal. Angka langsung ditetapkan sebagai tensor ilustratif; proses normalisasi ImageNet tidak dilakukan ulang pada contoh. Tiap kanal berukuran 4 × 4:
+
+$$
+X^{(1)}=X^{(2)}=X^{(3)}=
+\begin{bmatrix}
+0{,}1&0{,}2&0{,}3&0{,}4\\
+0{,}5&0{,}6&0{,}7&0{,}8\\
+0{,}9&1{,}0&1{,}1&1{,}2\\
+1{,}3&1{,}4&1{,}5&1{,}6
+\end{bmatrix}.
+\tag{4.1}
+$$
+
+**Tabel 4.5 Konfigurasi Lengkap Contoh Jaringan Kecil**
+
+| Komponen | Parameter ilustratif dan aturan | Keluaran |
+| --- | --- | --- |
+| Konvolusi awal | Satu keluaran; tiga kernel 3 × 3 berisi 1/30; *stride* 2, *padding* nol selebar 1, tanpa bias | 1 × 2 × 2 |
+| BN awal dan SiLU | $\epsilon=10^{-5}$; $\gamma=1$, $\beta=0$ | 1 × 2 × 2 |
+| Ekspansi 1 × 1 | Bobot 0,8 dan 1,2; tanpa bias; BN dan SiLU | 2 × 2 × 2 |
+| *Depthwise* | Dua kernel 3 × 3; *stride* 1, *padding* nol selebar 1; tanpa bias; BN dan SiLU | 2 × 2 × 2 |
+| Reduksi SE | *Pooling* spasial; bobot $(0{,}4;\ -0{,}2)$, bias 0,1; SiLU | Satu nilai |
+| Ekspansi SE | Bobot $(0{,}5;\ -0{,}3)$, bias $(0{,}05;\ -0{,}05)$; sigmoid | Dua pengali kanal |
+| Proyeksi 1 × 1 | Bobot $(0{,}7;\ -0{,}4)$; tanpa bias; BN tanpa aktivasi | 1 × 2 × 2 |
+| *Stochastic depth* dan residual | Peluang dipertahankan 0,8; *mask* cabang 1; keluaran cabang dibagi 0,8 lalu dijumlahkan dengan masukan blok | 1 × 2 × 2 |
+| Konvolusi akhir 1 × 1 | Bobot $(0{,}9;\ -0{,}6)$; tanpa bias; BN dan SiLU | 2 × 2 × 2 |
+| BN akhir | $\gamma=(1;1)$, $\beta=(0{,}1;-0{,}1)$ | 2 × 2 × 2 |
+| BN ekspansi, *depthwise*, dan proyeksi | $\gamma=1$, $\beta=0$ per kanal; $\epsilon=10^{-5}$ | Bentuk tidak berubah |
+| Kepala | *Pooling*; *dropout* dengan peluang dipertahankan 0,6 dan *mask* $(1;0)$; bobot $(0{,}8;-0{,}5)$, bias 0,1 | Satu *logit* |
+| Label dan objektif | $y=1$; BCE tanpa pembobotan | Satu nilai *loss* |
+
+Rasio ekspansi dua pada contoh dipilih agar penambahan kanal dapat dihitung dengan sedikit angka; rasio ini bukan konfigurasi MBConv pada **Tabel 4.4**. Semua *mask* ditetapkan terlebih dahulu untuk menelusuri satu realisasi pelatihan dan tetap sama ketika gradien diperiksa. Peluang *stochastic depth* pada contoh juga tidak menyatakan bahwa semua blok B4 memakai peluang yang sama. Seluruh BN dihitung pada mode pelatihan menggunakan empat lokasi spasial per kanal dalam satu sampel. Bias tidak ditambahkan pada konvolusi yang diikuti BN; bias pada dua pemetaan SE dan kepala tetap digunakan. Setiap pengecualian tersebut dinyatakan agar perhitungan tidak dibaca sebagai perubahan model penelitian.
+
+### 4.2.2 Perhitungan Konvolusi Awal, Normalisasi, dan SiLU
+
+Konvolusi pada contoh menggunakan konvensi korelasi silang seperti operasi konvolusi jaringan, yaitu kernel tidak dibalik ketika ditempatkan pada masukan. Untuk ukuran masukan $H$, kernel $k$, *padding* $p_0$, *stride* $s_0$, dan dilasi 1, dimensi keluaran adalah $\lfloor(H+2p_0-k)/s_0\rfloor+1$. Dengan masukan 4 × 4, kernel 3 × 3, *padding* 1, dan *stride* 2, diperoleh keluaran 2 × 2. Semua kanal berkontribusi melalui penjumlahan hasil perkalian. Nilai pada lokasi yang berada di luar citra dianggap nol, sehingga lokasi tepi tidak memakai jumlah nilai masukan yang sama dengan lokasi tengah.
+
+$$
+V_{rs}=\sum_c\sum_{i=0}^{2}\sum_{j=0}^{2}
+K_{cij}X^{(c)}_{2r+i-1,\;2s+j-1}.
+\tag{4.2}
+$$
+
+Untuk lokasi kiri atas, nilai masukan tidak nol adalah 0,1; 0,2; 0,5; dan 0,6 pada setiap kanal. Dengan tiga kanal identik, hasilnya $3(1/30)(0{,}1+0{,}2+0{,}5+0{,}6)=0{,}14$. Perhitungan seluruh lokasi memberikan:
+
+$$
+V=\begin{bmatrix}0{,}14&0{,}30\\0{,}57&0{,}99\end{bmatrix}.
+\tag{4.3}
+$$
+
+Normalisasi pelatihan memakai rerata dan varians populasi atas lokasi dalam kanal. Untuk empat nilai pada $V$, rerata $\mu=0{,}5$ dan varians $v=0{,}10365$. Dengan parameter skala $\gamma$ dan geser $\beta$, keluaran BN dan fungsi SiLU dihitung melalui:
+
+$$
+\begin{aligned}
+\mu&=\frac{1}{M}\sum_j v_j,&
+v&=\frac{1}{M}\sum_j(v_j-\mu)^2,\\
+\widehat v_j&=\frac{v_j-\mu}{\sqrt{v+\epsilon}},&
+u_j&=\gamma\widehat v_j+\beta,\\
+\phi(u)&=u\sigma(u).
+\end{aligned}
+\tag{4.4}
+$$
+
+Untuk $\gamma=1$, $\beta=0$, dan $\epsilon=10^{-5}$, hasil normalisasi dan aktivasi awal adalah:
+
+$$
+U=\begin{bmatrix}-1{,}118142&-0{,}621190\\0{,}217416&1{,}521915\end{bmatrix},\qquad
+B=\begin{bmatrix}-0{,}275461&-0{,}217113\\0{,}120479&1{,}249219\end{bmatrix}.
+\tag{4.5}
+$$
+
+Pada mode evaluasi, BN menggunakan statistik tersimpan, bukan menghitung ulang statistik dari sumber uji. Pembaruan statistik tersimpan merupakan perubahan keadaan BN, bukan pembaruan parameter oleh Adam. Sebagai ilustrasi, dengan momentum 0,1, rerata tersimpan awal 0 dan varians tersimpan awal 1, rerata baru adalah 0,05. Varians sampel tak bias adalah $(4/3)0{,}10365=0{,}1382$, sehingga varians tersimpan baru $0{,}9(1)+0{,}1(0{,}1382)=0{,}91382$. Varians tak bias untuk pembaruan tersebut berbeda dari varians yang digunakan pada *forward* pelatihan ([PyTorch, tanpa tahun](https://docs.pytorch.org/docs/main/generated/torch.nn.BatchNorm2d.html)). Nilai tersimpan dari satu langkah ini bukan estimasi akhir penelitian.
+
+### 4.2.3 Perhitungan *Forward* pada Blok MBConv
+
+Hubungan cabang blok diperlihatkan pada **Gambar 4.3**. Peta hasil *depthwise* mempunyai dua peran: menjadi masukan pembobotan fitur dan menjadi sumber statistik spasial bagi SE. Masukan blok juga melewati jalur identitas untuk residual. Hubungan ini menjelaskan mengapa *backward* harus menjumlahkan kontribusi dari beberapa jalur, bukan mengikuti satu rantai linear saja. Diagram dibatasi pada satu blok perwakilan; konvolusi awal, akhir, dan kepala tetap dijelaskan pada bagian yang bersesuaian. Bentuk blok dalam contoh dipilih agar kanal masuk dan keluar sama, sehingga jalur residual sah.
+
+```mermaid
+flowchart TD
+    B[Masukan blok B] --> E[Ekspansi 1 x 1 lalu BN dan SiLU]
+    E --> D[Depthwise lalu BN dan SiLU]
+    D --> T[Perkalian fitur dengan pengali kanal]
+    D --> S[Pooling lalu reduksi SE dan SiLU]
+    S --> G[Ekspansi SE dan sigmoid]
+    G --> T
+    T --> P[Proyeksi 1 x 1 dan BN tanpa aktivasi]
+    P --> SD[Stochastic depth dengan mask tetap]
+    SD --> R[Penjumlahan residual R]
+    B --> R
+```
+
+**Gambar 4.3 Alur Komputasi Blok MBConv Berdimensi Kecil**
+
+Konvolusi ekspansi 1 × 1 menghasilkan dua kanal dengan bobot 0,8 dan 1,2, sehingga nilai sebelum normalisasi adalah $V_{\mathrm{exp}}^1=0{,}8B$ dan $V_{\mathrm{exp}}^2=1{,}2B$. Kedua kanal dinormalisasi dan diberi SiLU untuk menghasilkan $E^1$ dan $E^2$. Selanjutnya, setiap kanal melewati kernel *depthwise* sendiri, bukan dijumlahkan lintas kanal. Contoh memakai kernel berikut dengan *stride* 1 dan *padding* 1:
+
+$$
+K_{\mathrm{dw}}^1=
+\begin{bmatrix}0&0{,}1&0\\0{,}1&0{,}6&0{,}1\\0&0{,}1&0\end{bmatrix},
+\quad
+K_{\mathrm{dw}}^2=
+\begin{bmatrix}0&-0{,}1&0\\0{,}2&0{,}5&0{,}1\\0&0&0{,}1\end{bmatrix}.
+\tag{4.6}
+$$
+
+Untuk kanal pertama pada kiri atas, operasi menghasilkan $0{,}6E^1_{11}+0{,}1E^1_{12}+0{,}1E^1_{21}\approx-0{,}180165$. Hasil *depthwise* kemudian melalui BN dan SiLU, menghasilkan $D^1$ dan $D^2$. Ringkasan keluaran setiap tahap pada **Tabel 4.6** dihitung dari parameter yang sama, sehingga tidak menggunakan matriks berbeda yang tidak saling terhubung. Angka BN yang digunakan untuk reproduksi disajikan pada **Tabel 4.7**. Nilai negatif masih dapat muncul setelah SiLU; nilai tersebut bukan kesalahan penyalinan atau penggunaan ReLU. Perhitungan lapisan selanjutnya menggunakan angka sebelum pembulatan.
+
+**Tabel 4.6 Keluaran *Forward* Contoh Blok dan Konvolusi Akhir**
+
+| Tahap | Peta fitur 2 × 2 menurut kanal |
+| --- | --- |
+| Ekspansi sebelum BN | kanal 1: $\begin{bmatrix}-0{,}220369&-0{,}173690\\0{,}096384&0{,}999375\end{bmatrix}$; kanal 2: $\begin{bmatrix}-0{,}330553&-0{,}260535\\0{,}144575&1{,}499063\end{bmatrix}$ |
+| Ekspansi sesudah BN dan SiLU | kanal 1: $\begin{bmatrix}-0{,}248895&-0{,}234231\\-0{,}074047&1{,}414627\end{bmatrix}$; kanal 2: $\begin{bmatrix}-0{,}248897&-0{,}234233\\-0{,}074048&1{,}414647\end{bmatrix}$ |
+| *Depthwise* sebelum BN | kanal 1: $\begin{bmatrix}-0{,}180165&-0{,}023966\\0{,}072145&0{,}817948\end{bmatrix}$; kanal 2: $\begin{bmatrix}-0{,}006407&-0{,}166896\\0{,}129331&0{,}715937\end{bmatrix}$ |
+| *Depthwise* sesudah BN dan SiLU | kanal 1: $\begin{bmatrix}-0{,}261757&-0{,}191109\\-0{,}112728&1{,}420008\end{bmatrix}$; kanal 2: $\begin{bmatrix}-0{,}194698&-0{,}269283\\-0{,}054638&1{,}377827\end{bmatrix}$ |
+| Peta sesudah pengali SE | kanal 1: $\begin{bmatrix}-0{,}136643&-0{,}099763\\-0{,}058846&0{,}741278\end{bmatrix}$; kanal 2: $\begin{bmatrix}-0{,}093803&-0{,}129737\\-0{,}026324&0{,}663817\end{bmatrix}$ |
+| Proyeksi sebelum BN | kanal 1: $\begin{bmatrix}-0{,}058129&-0{,}017940\\-0{,}030663&0{,}253368\end{bmatrix}$ |
+| Proyeksi sesudah BN | kanal 1: $\begin{bmatrix}-0{,}752306&-0{,}433334\\-0{,}534315&1{,}719955\end{bmatrix}$ |
+| Penjumlahan residual | kanal 1: $\begin{bmatrix}-1{,}215844&-0{,}758780\\-0{,}547415&3{,}399163\end{bmatrix}$ |
+| Konvolusi akhir sebelum BN | kanal 1: $\begin{bmatrix}-1{,}094259&-0{,}682902\\-0{,}492673&3{,}059246\end{bmatrix}$; kanal 2: $\begin{bmatrix}0{,}729506&0{,}455268\\0{,}328449&-2{,}039498\end{bmatrix}$ |
+| Fitur akhir sesudah BN dan SiLU | kanal 1: $\begin{bmatrix}-0{,}227733&-0{,}168945\\-0{,}132566&1{,}563257\end{bmatrix}$; kanal 2: $\begin{bmatrix}0{,}447281&0{,}259240\\0{,}181475&-0{,}253987\end{bmatrix}$ |
+
+**Tabel 4.7 Rerata dan Varians BN pada Contoh *Forward* Pelatihan**
+
+| Lokasi BN | Rerata menurut kanal | Varians menurut kanal |
+| --- | --- | --- |
+| Awal | $0{,}500000$ | $0{,}103650$ |
+| Ekspansi | $0{,}175425$; $0{,}263137$ | $0{,}240919$; $0{,}542068$ |
+| *Depthwise* | $0{,}171491$; $0{,}167991$ | $0{,}147410$; $0{,}111076$ |
+| Proyeksi | $0{,}036659$ | $0{,}015865$ |
+| Akhir | $0{,}197353$; $-0{,}131569$ | $2{,}777420$; $1{,}234409$ |
+
+*Squeeze-and-excitation* (SE) memakai rerata spasial setiap kanal *depthwise* yang sudah diaktivasi. Hasil *squeeze* adalah $\mathbf{s}=(0{,}213604;0{,}214802)$. Dua nilai itu dipetakan ke satu nilai reduksi, diaktivasi dengan SiLU, lalu dikembangkan kembali menjadi dua skor kanal. Pemetaan pada vektor hasil *pooling* ekuivalen dengan konvolusi 1 × 1 pada tensor spasial 1 × 1. Sigmoid mengubah skor menjadi pengali tiap kanal. Pengali diterapkan pada semua lokasi dalam kanal yang sama, bukan dijadikan probabilitas jenis kelamin. Operasi ini mengikuti peran SE pada MBConv; nilai bobot yang digunakan tetap sintetis.
+
+$$
+\begin{aligned}
+a&=0{,}4s_1-0{,}2s_2+0{,}1=0{,}142481,\\
+q&=\phi(a)=0{,}076307,\\
+\mathbf{e}&=(0{,}5q+0{,}05;\;-0{,}3q-0{,}05),\\
+\mathbf{g}&=\sigma(\mathbf{e})=(0{,}522024;0{,}481785).
+\end{aligned}
+\tag{4.7}
+$$
+
+Keluaran berpembobot adalah $T^k_{rs}=g_kD^k_{rs}$. Konvolusi proyeksi membentuk satu kanal $V_{\mathrm{proj}}=0{,}7T^1-0{,}4T^2$, kemudian BN menghasilkan $Q$. Proyeksi tidak diberi SiLU sebelum residual, sehingga informasi tidak dikenai aktivasi tambahan yang tidak ada dalam susunan blok. Pada realisasi *stochastic depth* yang dipilih, *mask* cabang bernilai satu dan peluang dipertahankan 0,8; keluaran cabang diskalakan dengan membaginya dengan 0,8. Karena masukan dan keluaran blok sama-sama memiliki satu kanal serta ukuran 2 × 2, penjumlahan residual dapat dilakukan:
+
+$$
+R=B+\frac{Q}{0{,}8}
+=\begin{bmatrix}-1{,}215844&-0{,}758780\\-0{,}547415&3{,}399163\end{bmatrix}.
+\tag{4.8}
+$$
+
+Jika *mask* *stochastic depth* bernilai nol pada realisasi lain, keluaran menjadi $R=B$ dan gradien melalui cabang MBConv terputus untuk sampel tersebut, tetapi jalur identitas tetap ada. Pada mode evaluasi, *stochastic depth* dinonaktifkan dan cabang tidak dibagi peluang dipertahankan. Kondisi ini berbeda dari contoh pelatihan yang sedang dihitung. Untuk blok yang menurunkan resolusi atau mengubah jumlah kanal, residual tidak diterapkan; bentuk keluaran mengikuti operasi proyeksi. Rangkaian pada **Tabel 4.4** tetap memuat kedua jenis blok tersebut, walaupun contoh numerik lengkap memakai satu blok yang memiliki residual.
+
+### 4.2.4 Perhitungan Konvolusi Akhir dan Kepala Klasifikasi
+
+Sesudah residual, konvolusi akhir 1 × 1 menghasilkan dua kanal menggunakan bobot 0,9 dan −0,6. Kedua kanal melalui BN dengan skala satu dan geser masing-masing 0,1 serta −0,1, kemudian SiLU. Hasil akhirnya adalah $A^1$ dan $A^2$ pada **Tabel 4.6**. Konvolusi akhir ini mempertahankan ukuran spasial dan menyiapkan representasi sebelum agregasi, bukan langsung menghasilkan probabilitas kelas. *Pooling* rata-rata menghitung satu nilai dari empat lokasi setiap kanal; *flatten* hanya menyusun dua nilai tersebut menjadi vektor dan tidak mempunyai bobot yang perlu dilatih.
+
+$$
+h_k=\frac{1}{4}\sum_{r,s}A^k_{rs},\qquad
+\mathbf{h}=(0{,}258503;0{,}158502).
+\tag{4.9}
+$$
+
+*Dropout* pada contoh memakai peluang dipertahankan 0,6 dan *mask* $(1;0)$. Dengan *inverted dropout*, kanal yang dipertahankan dibagi 0,6, sedangkan kanal yang dijatuhkan bernilai nol. *Mask* ini adalah satu keadaan yang telah ditetapkan, bukan hasil pemilihan berdasarkan label atau performa. Kepala linear menggunakan bobot $(0{,}8;-0{,}5)$ dan bias 0,1:
+
+$$
+\begin{aligned}
+\widetilde{\mathbf h}&=\frac{(1;0)\odot\mathbf h}{0{,}6}
+=(0{,}430839;0),\\
+z=0{,}8\widetilde h_1-0{,}5\widetilde h_2+0{,}1
+=0{,}444671.
+\end{aligned}
+\tag{4.10}
+$$
+
+$$
+p=\sigma(z)=\frac{1}{1+e^{-z}}\approx0{,}609371.
+\tag{4.11}
+$$
+
+Pada ambang 0,5, skor tersebut dipetakan ke label laki-laki. Probabilitas tidak dimasukkan terlebih dahulu ke kepala atau fungsi BCE berbasis *logit* pada implementasi. Pada inferensi, *dropout* bertindak sebagai identitas tanpa *mask* dan tanpa pembagian 0,6. Apabila hanya kepala inferensi diterapkan pada peta $A$ yang sama, diperoleh $z_{\mathrm{lokal}}=0{,}8h_1-0{,}5h_2+0{,}1\approx0{,}227551$. Nilai lokal ini bukan keluaran *forward* evaluasi seluruh jaringan, karena statistik BN dan *stochastic depth* juga berubah perilaku ketika seluruh model masuk mode evaluasi. Pembedaan tersebut digunakan kembali pada ilustrasi Grad-CAM.
+
+### 4.2.5 Perhitungan Fungsi Objektif BCE
+
+Label acuan contoh pelatihan ditetapkan $y=1$. BCE dihitung menggunakan logaritma natural tanpa pembobotan kelas. Nilai kesalahan mempertimbangkan probabilitas, bukan hanya keputusan kelas benar atau salah. Oleh karena itu, prediksi laki-laki yang benar pada ambang 0,5 masih memiliki kesalahan positif ketika probabilitas belum satu. Ilustrasi ini memakai satu sampel sehingga tidak ada pembagian gradien tambahan akibat rerata beberapa sampel. Pada pelatihan penelitian, fungsi objektif kelompok sampel menggunakan reduksi yang ditetapkan dan tidak menggunakan label atau skor sumber uji untuk pembaruan parameter.
+
+$$
+\ell=-[y\ln(p)+(1-y)\ln(1-p)]
+=-\ln(0{,}609371)
+\approx0{,}495327.
+\tag{4.12}
+$$
+
+Bentuk stabil yang dihitung langsung dari *logit* adalah $\ell(y,z)=\max(z,0)-yz+\ln(1+e^{-|z|})$. Dengan *logit* sebelum pembulatan, bentuk ini memberikan nilai yang sama dengan BCE probabilitas. Gradien terhadap *logit* menyederhana menjadi $p-y$, sehingga tahap sigmoid tidak perlu dimasukkan dua kali dalam aliran pembaruan. Contoh berikut memakai kesalahan tersebut untuk menelusuri seluruh jalur kecil sampai masukan dan kernel awal. Bentuk BCE dan pengodean label tetap konsisten dengan rancangan satu *logit*; ilustrasi tidak mengubah fungsi objektif menjadi *cross-entropy* multikelas atau menambahkan pembobotan kelas.
+
+### 4.2.6 Perhitungan *Backward* dari Kepala hingga Konvolusi Awal
+
+*Backward* dimulai dari $\delta_z=\partial\ell/\partial z=p-y\approx-0{,}390629$. Semua gradien pada bagian ini mengacu pada kesalahan BCE pelatihan yang sama, dengan *mask* *dropout* dan *stochastic depth* dipertahankan tetap. Pada kepala linear, gradien bobot adalah perkalian gradien *logit* dengan fitur masukan kepala, sedangkan gradien bias sama dengan gradien *logit*. Gradien fitur sebelum *dropout* dikalikan kembali dengan *mask* serta faktor skala yang sama seperti *forward*. Hal ini penting karena kanal yang dijatuhkan tidak menerima gradien melalui jalur kepala tersebut, walaupun gradien terhadap keluaran *dropout* pada kanal itu belum tentu nol.
+
+$$
+\begin{aligned}
+\frac{\partial\ell}{\partial w_k}&=\delta_z\widetilde h_k,&
+\delta_{\widetilde h_k}&=\delta_z w_k,\\
+\delta_{h_k}&=\frac{m_k}{0{,}6}\delta_{\widetilde h_k},&
+\delta_{A^k_{rs}}&=\frac{\delta_{h_k}}{4}.
+\end{aligned}
+\tag{4.13}
+$$
+
+Hasilnya $\partial\ell/\partial w_1\approx-0{,}168298$, $\partial\ell/\partial w_2=0$, dan $\partial\ell/\partial b\approx-0{,}390629$. Gradien *pooling* adalah $\delta_{h_1}\approx-0{,}520838$ dan $\delta_{h_2}=0$. Setiap lokasi $A^1$ menerima gradien $-0{,}130210$, sedangkan $A^2$ menerima nol. Nilai-nilai tersebut diteruskan melalui SiLU dan BN konvolusi akhir, kemudian bobot konvolusi akhir. Gradien tidak dapat dihitung hanya dengan mengalikan bobot dan mengabaikan turunan SiLU atau ketergantungan statistik BN.
+
+Turunan SiLU dan BN pelatihan yang digunakan berulang dalam jalur tersebut adalah:
+
+$$
+\phi'(u)=\sigma(u)+u\sigma(u)[1-\sigma(u)],
+\qquad
+\delta_v=\delta_{\phi(v)}\phi'(v).
+\tag{4.14}
+$$
+
+$$
+\begin{aligned}
+\delta_{v_j}&=
+\frac{\gamma}{M\sqrt{v+\epsilon}}
+\left[
+M d_j-\sum_i d_i-\widehat v_j\sum_i d_i\widehat v_i
+\right],\\
+\delta_\gamma&=\sum_jd_j\widehat v_j,\qquad
+\delta_\beta=\sum_jd_j.
+\end{aligned}
+\tag{4.15}
+$$
+
+Di sini $d_j$ adalah gradien terhadap keluaran *affine* BN, sedangkan $\widehat v_j$ adalah nilai ternormalisasi sebelum skala dan geser. Rumus memperhitungkan perubahan rerata dan varians ketika masukan BN berubah. Pada evaluasi dengan statistik tersimpan yang tetap, turunannya terhadap masukan cukup $\gamma/\sqrt{v_{\mathrm{tersimpan}}+\epsilon}$; bentuk itu tidak dipakai untuk menghitung *backward* pelatihan ini. Empat lokasi dalam suatu kanal saling terkait melalui statistik BN. Akibatnya, gradien tidak harus mempunyai tanda yang sama pada seluruh lokasi, walaupun gradien awal dari *pooling* seragam.
+
+**Tabel 4.8 Gradien Antara pada Jalur *Backward* Jaringan Kecil**
+
+| Titik komputasi | Gradien terhadap nilai pada titik tersebut |
+| --- | --- |
+| Residual | kanal 1: $\begin{bmatrix}0{,}001124373&-0{,}000195052\\-0{,}001109141&0{,}000179820\end{bmatrix}$ |
+| Proyeksi sesudah BN | kanal 1: $\begin{bmatrix}0{,}001405467&-0{,}000243816\\-0{,}001386426&0{,}000224775\end{bmatrix}$ |
+| Peta berpembobot SE | kanal 1: $\begin{bmatrix}0{,}007991929&-0{,}001248813\\-0{,}007572160&0{,}000829043\end{bmatrix}$; kanal 2: $\begin{bmatrix}-0{,}004566817&0{,}000713607\\0{,}004326949&-0{,}000473739\end{bmatrix}$ |
+| *Depthwise* sesudah SiLU | kanal 1: $\begin{bmatrix}0{,}004174067&-0{,}000649824\\-0{,}003950764&0{,}000434867\end{bmatrix}$; kanal 2: $\begin{bmatrix}-0{,}002201267&0{,}000342762\\0{,}002083616&-0{,}000229284\end{bmatrix}$ |
+| *Depthwise* sebelum BN | kanal 1: $\begin{bmatrix}0{,}002086941&0{,}000349173\\-0{,}003187216&0{,}000751102\end{bmatrix}$; kanal 2: $\begin{bmatrix}-0{,}001859855&-0{,}000224831\\0{,}002628620&-0{,}000543933\end{bmatrix}$ |
+| Ekspansi sesudah SiLU | kanal 1: $\begin{bmatrix}0{,}000968360&0{,}000493308\\-0{,}001628525&0{,}000166857\end{bmatrix}$; kanal 2: $\begin{bmatrix}-0{,}001237756&-0{,}000244008\\0{,}001205523&-0{,}000195090\end{bmatrix}$ |
+| Ekspansi sebelum BN | kanal 1: $\begin{bmatrix}0{,}000515673&0{,}000407586\\-0{,}001226062&0{,}000302803\end{bmatrix}$; kanal 2: $\begin{bmatrix}-0{,}000331566&-0{,}000150478\\0{,}000643361&-0{,}000161317\end{bmatrix}$ |
+| Keluaran aktivasi awal | kanal 1: $\begin{bmatrix}0{,}001139032&-0{,}000049558\\-0{,}001317958&0{,}000228483\end{bmatrix}$ |
+| Konvolusi awal sebelum BN | kanal 1: $\begin{bmatrix}0{,}000674456&0{,}000448895\\-0{,}002102474&0{,}000979123\end{bmatrix}$ |
+
+Pada penjumlahan residual, gradien dari $R$ dikirim ke jalur identitas dan cabang MBConv. Untuk *mask* satu, gradien $Q$ adalah $\delta_R/0{,}8$; pada *mask* nol, cabang itu menerima nol. Sesudah turunan BN proyeksi, konvolusi proyeksi meneruskan gradien dengan pengali 0,7 dan −0,4 ke dua kanal $T$. Gradien terhadap parameter proyeksi diperoleh dari penjumlahan perkalian gradien tiap lokasi dengan nilai $T$ yang bersesuaian. Jalur identitas bukan pengganti gradien cabang: keduanya dijumlahkan ketika kembali ke $B$. Ringkasan dalam **Tabel 4.8** memasukkan kedua kontribusi tersebut.
+
+Pada SE, perkalian $T^k_j=g_kD^k_j$ memberikan jalur langsung ke $D$ dan jalur melalui pengali kanal. Dengan $j$ sebagai lokasi spasial, gradien adalah:
+
+$$
+\begin{aligned}
+\delta_{g_k}&=\sum_j\delta_{T^k_j}D^k_j,\\
+\delta_{e_k}&=\delta_{g_k}g_k(1-g_k),\\
+\delta_q&=\sum_k u_k\delta_{e_k},\\
+\delta_a&=\delta_q\phi'(a),\qquad
+\delta_{s_k}=r_k\delta_a.
+\end{aligned}
+\tag{4.16}
+$$
+
+$$
+\delta_{D^k_j}=g_k\delta_{T^k_j}+\frac{\delta_{s_k}}{4}.
+\tag{4.17}
+$$
+
+Vektor $u=(0{,}5;-0{,}3)$ dan $r=(0{,}4;-0{,}2)$ adalah bobot ekspansi dan reduksi SE. Contoh memberikan $\delta_g\approx(0{,}000177556;-0{,}000192156)$, $\delta_e\approx(0{,}000044303;-0{,}000047975)$, $\delta_q\approx0{,}000036544$, dan $\delta_a\approx0{,}000020867$. Suku kedua pada gradien $D$ berasal dari *squeeze* dan harus ditambahkan pada seluruh lokasi. Menganggap pengali SE sebagai konstanta akan menghilangkan jalur ini dan menghasilkan gradien yang berbeda. Bias dan bobot kedua pemetaan SE juga menerima gradien melalui jalur yang sama, meskipun nilainya kecil pada ilustrasi.
+
+Sesudah SE, turunan SiLU dan BN *depthwise* menghasilkan gradien terhadap keluaran konvolusi *depthwise*. Untuk konvolusi umum dengan masukan $x$, keluaran sebelum BN $v$, dan kernel $K$, aturan parameter serta masukan dapat ditulis:
+
+$$
+\begin{aligned}
+\delta_{K_{ocij}}&=\sum_{r,s}\delta_{v^o_{rs}}\,
+x^c_{s_0r+i-p_0,\;s_0s+j-p_0},\\
+\delta_{x^c_{ab}}&=
+\sum_{\substack{o,r,s,i,j:\\a=s_0r+i-p_0,\,b=s_0s+j-p_0}}
+\delta_{v^o_{rs}}K_{ocij}.
+\end{aligned}
+\tag{4.18}
+$$
+
+Lokasi yang berada di luar citra berkontribusi nol. Pada *depthwise*, penjumlahan tidak menghubungkan kanal berbeda; pada konvolusi 1 × 1, gradien dijumlahkan menurut kanal keluaran. Aturan ini meneruskan gradien dari *depthwise* ke ekspansi, kemudian melalui BN dan SiLU ekspansi ke $B$. Karena $B$ juga menjadi masukan residual, gradien akhirnya adalah $\delta_B=\delta_R+0{,}8\delta_{V_{\mathrm{exp}}^1}+1{,}2\delta_{V_{\mathrm{exp}}^2}$. Sebagai contoh, lokasi kiri atas memberi $0{,}001124373+0{,}8(0{,}000515673)+1{,}2(-0{,}000331566)\approx0{,}001139032$. Nilai ini kemudian melewati SiLU dan BN awal.
+
+Gradien terhadap kernel pusat konvolusi awal kanal pertama dihitung dari gradien $V$ dan masukan pada posisi yang bersesuaian dengan *stride* 2:
+
+$$
+\begin{aligned}
+\delta_{K_{1,1,1}}={}&
+0{,}000674455518(0{,}1)
++0{,}000448895144(0{,}3)\\
+&-0{,}002102473659(0{,}9)
++0{,}000979122997(1{,}1)
+\approx-0{,}000613076901.
+\end{aligned}
+\tag{4.19}
+$$
+
+**Tabel 4.9 Contoh Gradien Parameter di Sepanjang Jaringan Kecil**
+
+| Parameter atau kelompok parameter | Gradien |
+| --- | --- |
+| Kernel pusat konvolusi awal, kanal pertama | $-0{,}000613076901$ |
+| Bobot ekspansi kanal pertama | $0{,}000000012523$ |
+| Kernel pusat *depthwise* kanal pertama | $0{,}000697315114$ |
+| Bobot reduksi SE pertama | $0{,}000004457189$ |
+| Bias reduksi SE | $0{,}000020866636$ |
+| Bobot ekspansi SE pertama | $0{,}000003380628$ |
+| Bias ekspansi SE pertama | $0{,}000044302879$ |
+| Bobot proyeksi pertama | $0{,}000132412182$ |
+| Bobot konvolusi akhir pertama | $-0{,}000000734722$ |
+| Bobot kepala pertama | $-0{,}168297837975$ |
+| Bobot kepala kedua | $0{,}000000000000$ |
+| Bias kepala | $-0{,}390628570442$ |
+| BN awal: gradien skala / geser menurut kanal | $\delta\gamma=(0{,}000146132)$; $\delta\beta=(-0{,}000528622)$ |
+| BN ekspansi: gradien skala / geser menurut kanal | $\delta\gamma=(0{,}000241364; -0{,}000264123)$; $\delta\beta=(-0{,}000288729; 0{,}000087206)$ |
+| BN *depthwise*: gradien skala / geser menurut kanal | $\delta\gamma=(0{,}000867471; -0{,}000243512)$; $\delta\beta=(-0{,}000760216; 0{,}000152259)$ |
+| BN proyeksi: gradien skala / geser menurut kanal | $\delta\gamma=(0{,}000175705)$; $\delta\beta=(-0{,}000000000)$ |
+| BN akhir: gradien skala / geser menurut kanal | $\delta\gamma=(-0{,}183657418; 0{,}000000000)$; $\delta\beta=(-0{,}247787723; 0{,}000000000)$ |
+
+Sebagian gradien sangat kecil karena normalisasi mengurangi ketergantungan keluaran pada perubahan skala bobot. Nilai kecil tidak dibulatkan menjadi nol sebelum pemeriksaan atau pembaruan. Gradien kanal kedua konvolusi akhir nol pada *mask* kepala yang dipilih, tetapi gradien kanal kedua SE dan *depthwise* masih dapat tidak nol karena kedua kanal sebelumnya dicampur melalui proyeksi. Seluruh 77 parameter ilustratif dan 48 elemen masukan diperiksa melalui turunan balik dan beda hingga pusat dengan *mask* tetap. Kesesuaian tersebut memeriksa perhitungan sintetis, bukan memvalidasi implementasi B4, dataset, atau performa penelitian.
+
+Gradien masukan juga dapat ditelusuri. Karena kernel awal dan nilai pada tiga kanal identik, gradien ketiga kanal sama pada contoh ini. Dalam satuan $10^{-5}$, gradien satu kanal adalah:
+
+$$
+\delta_{X^{(c)}}\approx10^{-5}
+\begin{bmatrix}
+2{,}248185&3{,}744502&1{,}496317&1{,}496317\\
+-4{,}760060&0&4{,}760060&4{,}760060\\
+-7{,}008246&-3{,}744502&3{,}263743&3{,}263743\\
+-7{,}008246&-3{,}744502&3{,}263743&3{,}263743
+\end{bmatrix}.
+\tag{4.20}
+$$
+
+Gradien terhadap masukan hanya menunjukkan bahwa propagasi telah mencapai tensor awal. Masukan citra bukan parameter yang diperbarui oleh Adam pada penelitian ini. Ketika operasi dan blok yang sama diulang pada B4 sebenarnya, aturan rantai diterapkan kembali pada seluruh rangkaian, tanpa menghitung setiap angka tersebut dalam naskah. Bagian ini karena itu lebih luas daripada ilustrasi satu bobot kepala, tetapi tetap tidak menyatakan bahwa seluruh blok dan jutaan nilai jaringan B4 telah dimanualisasi. Perubahan keadaan statistik BN juga tetap dibedakan dari gradien parameter yang dapat dilatih.
+
+### 4.2.7 Perhitungan Pembaruan Parameter dengan Adam
+
+Adam diterapkan pada parameter yang dapat dilatih setelah gradien seluruh jaringan dihitung. Ilustrasi berikut memperbarui kernel pusat konvolusi awal untuk menunjukkan bahwa fungsi objektif dapat memengaruhi ekstraktor fitur, bukan hanya kepala. Parameter awal adalah $\theta_0=1/30$, gradien $g_1=-0{,}000613076901$, *learning rate* $\eta=10^{-4}$, $\beta_1=0{,}9$, $\beta_2=0{,}999$, dan $\epsilon_A=10^{-8}$, tanpa *weight decay*. Momen awal bernilai nol. Angka ini merupakan contoh satu langkah, bukan konfigurasi optimal atau hasil perubahan kinerja. Parameter lainnya mengikuti aturan yang sama dengan gradien masing-masing.
+
+$$
+\begin{aligned}
+m_t&=\beta_1m_{t-1}+(1-\beta_1)g_t,\\
+v_t&=\beta_2v_{t-1}+(1-\beta_2)g_t^2,\\
+\widehat m_t&=\frac{m_t}{1-\beta_1^t},\qquad
+\widehat v_t=\frac{v_t}{1-\beta_2^t},\\
+\theta_t&=\theta_{t-1}-\eta\frac{\widehat m_t}{\sqrt{\widehat v_t}+\epsilon_A}.
+\end{aligned}
+\tag{4.21}
+$$
+
+Pada langkah pertama, koreksi bias menghasilkan $\widehat m_1=g_1$ dan $\widehat v_1=g_1^2$. Oleh karena itu:
+
+$$
+\theta_1=
+\frac{1}{30}
+-10^{-4}\frac{-0{,}000613076901}
+{\sqrt{(-0{,}000613076901)^2}+10^{-8}}
+\approx0{,}033433332.
+\tag{4.22}
+$$
+
+Bobot meningkat dari sekitar 0,033333333 menjadi 0,033433332 karena gradiennya negatif. Perhitungan setiap parameter dilakukan dari gradien pada keadaan *forward* yang sama, bukan memperbarui sebagian bobot kemudian menghitung gradien parameter lain memakai bobot baru. *Mask* dan statistik *forward* harus tetap berkaitan dengan keadaan yang menghasilkan kesalahan tersebut. Parameter BN skala dan geser ikut dioptimalkan; statistik tersimpan BN bukan parameter Adam. Dasar pembaruan mengikuti Kingma dan Ba (2015), sementara contoh tidak menyatakan bahwa satu langkah akan meningkatkan metrik internal atau lintas sumber ([Kingma dan Ba, 2015](https://arxiv.org/abs/1412.6980)).
+
+### 4.2.8 Perhitungan Metrik Evaluasi
+
+Evaluasi diilustrasikan menggunakan sepuluh sampel sintetis pada **Tabel 4.10**. Label 1 menunjukkan laki-laki dan label 0 menunjukkan perempuan, dengan keputusan kelas berdasarkan ambang 0,5. Skor pada tabel sengaja dipilih untuk memperlihatkan prediksi benar dan salah serta perbedaan metrik berbasis ambang dengan metrik pemeringkatan. Skor tersebut diberikan sebagai data ilustratif tersendiri, bukan seluruhnya dihitung dari vektor fitur pada 4.2.4. Tabel ini tidak mewakili bagian uji FKG UB atau IIUM. Pada eksperimen sebenarnya, setiap skenario, konfigurasi, dan *seed* menghasilkan tabel prediksinya sendiri sebelum metrik dihitung.
+
+**Tabel 4.10 Label dan Probabilitas Sepuluh Sampel Sintetis**
+
+| Sampel | Label acuan | Probabilitas laki-laki | Prediksi pada ambang 0,5 | Kategori |
+| --- | --- | --- | --- | --- |
+| S1 | 1 | 0,90 | 1 | TP |
+| S2 | 1 | 0,80 | 1 | TP |
+| S3 | 1 | 0,70 | 1 | TP |
+| S4 | 1 | 0,30 | 0 | FN |
+| S5 | 0 | 0,60 | 1 | FP |
+| S6 | 0 | 0,55 | 1 | FP |
+| S7 | 0 | 0,40 | 0 | TN |
+| S8 | 0 | 0,20 | 0 | TN |
+| S9 | 0 | 0,10 | 0 | TN |
+| S10 | 0 | 0,05 | 0 | TN |
+
+Dengan laki-laki sebagai kelas positif, **Tabel 4.10** menghasilkan TP = 3, FN = 1, FP = 2, dan TN = 4. Matriks kebingungan pada **Tabel 4.11** menggunakan baris label acuan dan kolom prediksi. Orientasi ini dinyatakan secara eksplisit agar posisi FN tidak tertukar dengan FP ketika metrik dihitung. Jumlah baris perempuan adalah enam sampel, sedangkan jumlah baris laki-laki adalah empat sampel. Dukungan kelas tersebut diperlukan untuk membaca sensitivitas dan spesifisitas serta memahami mengapa akurasi keseluruhan tidak identik dengan rerata kinerja kedua kelas.
+
+**Tabel 4.11 Matriks Kebingungan Contoh Sintetis**
+
+| Label acuan | Prediksi perempuan (0) | Prediksi laki-laki (1) | Jumlah |
 | --- | --- | --- | --- |
-| E1 | FKG UB | FKG UB test | Internal FKG UB |
-| E2 | FKG UB | IIUM test | Lintas sumber FKG UB → IIUM |
-| E3 | IIUM | IIUM test | Internal IIUM |
-| E4 | IIUM | FKG UB test | Lintas sumber IIUM → FKG UB |
-
-Tabel 4.4 tidak mencantumkan data gabungan karena desain kerja ini membatasi eksperimen pada model sumber tunggal, **menunggu persetujuan pembimbing**. Untuk setiap baris, naskah hasil melaporkan jumlah citra, kelompok subjek, dan dukungan setiap kelas uji. Satu *checkpoint* sumber dipakai pada pasangan internal–lintas sumber yang bersesuaian; jika E1 dan E2 berasal dari *checkpoint* berbeda, selisihnya bukan perbandingan sumber uji pada model yang sama. Matriks ini menghasilkan 24 baris hasil tingkat seed untuk dua konfigurasi dan tiga seed, sebelum diringkas di Bab 6. Setiap perubahan protokol setelah salah satu tes dibuka diberi versi baru dan hasil selanjutnya diberi label **eksploratori**; klaim konfirmatori memerlukan himpunan uji baru yang benar-benar belum disentuh. Bila himpunan baru tidak tersedia, keterbatasan itu dilaporkan, bukan mengulang tes lama seolah-olah masih independen.
-
-## 4.7 Perancangan Evaluasi Kuantitatif
-
-### 4.7.1 Metrik dan kelas positif
-
-Kelas laki-laki digunakan sebagai kelas positif dalam perhitungan biner, mengikuti pengodean label pada Bab 2 versi kerja; performa kelas perempuan tetap dilaporkan melalui nilai per kelas dan *confusion matrix*. Metrik utama yang **diusulkan** adalah *balanced accuracy* karena distribusi dua label berbeda dan Bab 3 telah menyebut metrik ini pada tahap pengujian. Jika keputusan pembimbing mengubah metrik utama, definisi dan tabel pada Bab II–IV harus diperbarui bersamaan sebelum tes. Dengan $TP$, $TN$, $FP$, dan $FN$ sebagaimana didefinisikan pada Bab 2, *balanced accuracy* dihitung sebagai rerata *sensitivity* dan *specificity*:
+| Perempuan (0) | TN = 4 | FP = 2 | 6 |
+| Laki-laki (1) | FN = 1 | TP = 3 | 4 |
+| Jumlah | 5 | 5 | 10 |
 
 $$
-BA=\frac{1}{2}\left(\frac{TP}{TP+FN}+\frac{TN}{TN+FP}\right).
+\begin{aligned}
+\mathrm{Accuracy}&=\frac{TP+TN}{TP+TN+FP+FN}
+=\frac{7}{10}=0{,}700000,\\
+\mathrm{Precision}&=\frac{TP}{TP+FP}=\frac{3}{5}=0{,}600000,\\
+\mathrm{Recall}&=\frac{TP}{TP+FN}=\frac{3}{4}=0{,}750000,\\
+\mathrm{Specificity}&=\frac{TN}{TN+FP}=\frac{4}{6}\approx0{,}666667,\\
+F_1&=\frac{2TP}{2TP+FP+FN}=\frac{6}{9}\approx0{,}666667,\\
+\mathrm{BA}&=\frac{1}{2}(\mathrm{Recall}+\mathrm{Specificity})
+=\frac{1}{2}\left(\frac{3}{4}+\frac{4}{6}\right)
+\approx0{,}708333.
+\end{aligned}
+\tag{4.23}
 $$
 
-**Perbandingan primer belum diputuskan**, terpisah dari pilihan metrik. Pilihan yang harus dipertimbangkan meliputi selisih BA internal baseline–tuned, *transfer gap*, selisih BA lintas sumber tuned–baseline, atau penetapan bahwa seluruh perbandingan hanya deskriptif. Sebelum **pengujian E1–E4 apa pun**, protokol harus memilih dan mendefinisikan perbandingan/inferensi primer (atau menyatakan tidak ada inferensi primer), arah selisih, sumber dan seed yang diagregasi, serta penanganan beberapa perbandingan bila lebih dari satu dijadikan primer. Hasil uji tidak boleh menentukan pilihan ini. **[PERLU DIKUNCI]**
+Hasil ilustrasi menunjukkan *accuracy* 70,00% dan *balanced accuracy* 70,83%. Perbedaan ini terjadi karena *accuracy* menghitung proporsi benar dari seluruh sampel, sedangkan *balanced accuracy* memberi kontribusi sama pada sensitivitas laki-laki dan sensitivitas perempuan. *Precision* laki-laki sebesar 60,00% berarti tiga dari lima prediksi positif sesuai label acuan. *Recall* laki-laki sebesar 75,00% berarti tiga dari empat sampel positif terdeteksi. F1 sebesar 66,67% merangkum *precision* dan *recall* kelas positif, tetapi tidak memasukkan TN secara langsung. Karena itu, metrik utama dan pelengkap dibaca bersama, bukan dipertukarkan sebagai ukuran yang menjawab pertanyaan identik.
 
-Selain metrik utama, setiap skenario dirancang melaporkan *accuracy*, *precision*, *recall/sensitivity*, *specificity*, F1-*score*, AUC-ROC, dan matriks kebingungan, disertai jumlah citra/grup, dukungan (*support*) tiap kelas sebenarnya, serta jumlah prediksi per kelas. AUC-ROC dihitung dari skor kontinu, sedangkan metrik berbasis prediksi kelas memakai ambang $\tau$ yang ditetapkan sebelum pengujian. Ambang tetap 0,5 merupakan salah satu rancangan dasar; bila dikalibrasi, aturan dan data kalibrasi hanya berasal dari validasi sumber. Pilihan final **[PERLU DIKUNCI]**.
+AUC-ROC dihitung dari skor kontinu. Untuk contoh kecil tanpa skor seri ini, perhitungannya dapat ditunjukkan melalui proporsi pasangan positif–negatif yang memiliki urutan skor benar, ekuivalen dengan luas kurva ROC empiris ([Fawcett, 2006](https://doi.org/10.1016/j.patrec.2005.10.010)). Terdapat $4\times6=24$ pasangan. S1, S2, dan S3 masing-masing memiliki skor lebih tinggi daripada seluruh enam sampel negatif; S4 hanya memiliki skor lebih tinggi daripada S8, S9, dan S10. Jumlah pasangan yang berurutan benar adalah $6+6+6+3=21$, sehingga:
 
-Nilai dengan penyebut nol dilaporkan **tidak terdefinisi (NA)** beserta penyebabnya, bukan diberi nol secara diam-diam: *precision* kelas positif bila $TP+FP=0$, *sensitivity* bila $TP+FN=0$, dan *specificity* bila $TN+FP=0$. F1 dihitung langsung sebagai $2TP/(2TP+FP+FN)$ dan NA hanya bila penyebutnya nol; dengan demikian F1 dapat bernilai nol meskipun *precision* NA, asalkan penyebut F1 positif. *Balanced accuracy* tidak terdefinisi bila salah satu dari *sensitivity* atau *specificity* tidak terdefinisi; AUC-ROC tidak terdefinisi bila data uji hanya memuat satu kelas; *accuracy* tidak terdefinisi bila subset kosong. Aturan simetris berlaku untuk metrik kelas perempuan ketika kelas itu dijadikan positif dalam pelaporan per kelas. Perbandingan yang melibatkan metrik NA tidak dipaksakan menjadi selisih numerik. Sebelum tes, perlu dikunci apakah akan ada metrik agregat tambahan dan bagaimana NA tampil dalam tabel. **[PERLU DIKUNCI]**
+$$
+\mathrm{AUC}=\frac{21}{24}=0{,}875000.
+\tag{4.24}
+$$
 
-### 4.7.2 Selisih performa dan ketidakpastian
+Skor AUC 0,875 tidak berarti akurasi pada ambang 0,5 juga 87,5%. AUC menilai urutan skor pada pasangan kelas, sementara matriks kebingungan menggunakan satu ambang tertentu. Apabila pasangan mempunyai skor sama, kontribusinya pada perhitungan pasangan adalah setengah; apabila salah satu kelas tidak tersedia, AUC dan BA dinyatakan tidak terdefinisi. Untuk metrik lain, aturan NA mengikuti penyebut masing-masing. Ilustrasi tidak mengganti ambang penelitian atau menjadi dasar pemilihan model. Dalam pelaporan eksperimen, seluruh nilai per-*seed*, rerata, simpangan baku, dan selisih internal–lintas sumber tetap mengikuti rancangan pada 4.1.5.
 
-Perubahan performa lintas sumber diringkas sebagai *transfer gap* deskriptif. Untuk model FKG UB, gap dihitung per konfigurasi dan seed sebagai $BA_{E1}-BA_{E2}$; untuk model IIUM sebagai $BA_{E3}-BA_{E4}$. Nilai positif berarti skor internal lebih tinggi pada pasangan evaluasi tersebut, bila kedua BA terdefinisi. Setiap gap memakai **checkpoint, ambang, dan seed yang sama** untuk pasangan internal–lintas sumber. Kedua skor gap berasal dari dua himpunan uji berbeda, sehingga citranya **bukan** pasangan satu-ke-satu; selisih ini tidak boleh ditafsirkan sebagai efek kausal populasi karena usia, label, perangkat, kualitas citra, dan seleksi kasus juga dapat berbeda.
 
-Perbandingan baseline–tuned pada satu skenario menggunakan **ID citra uji yang sama** dan seed yang dipasangkan. Jika interval perbedaan dihitung melalui *bootstrap*, satu tarikan ulang kelompok subjek/komponen yang sama diterapkan pada prediksi baseline dan tuned, bukan dua tarikan yang terpisah. Untuk interval *transfer gap*, kelompok pada masing-masing sumber uji ditarik menurut rancangan yang ditetapkan; bila ada komponen keterkaitan lintas sumber, seluruh anggota komponen harus bergerak bersama. Pada setiap tarikan, selisih tetap dibentuk dari seed dan konfigurasi yang sama. Metode, jumlah tarikan, tingkat interval, perlakuan terhadap tarikan tanpa dua kelas, dan penggabungan lintas seed masih **[PERLU DIKUNCI]** setelah jumlah grup final diketahui. **[MENUNGGU DOSPEM]**
+### 4.2.9 Perhitungan Grad-CAM
 
-Rerata dan simpangan baku tiga seed pada split tetap menggambarkan variasi pelatihan kondisional pada data tersebut. Interval *bootstrap* kelompok, bila layak, terutama menggambarkan ketidakpastian karena komposisi himpunan uji **kondisional pada checkpoint yang sudah dilatih**; keduanya tidak boleh digabung atau disebut ketidakpastian populasi umum tanpa model statistik yang ditetapkan. Ukuran grup yang kecil, ketidakseimbangan label, dan penggunaan validasi berulang dapat membatasi makna interval. Bab 4 menetapkan target dan aturan hitung, sedangkan angka aktual tetap berada di Bab 6.
+Grad-CAM memakai skor kelas target, bukan gradien BCE yang dipakai untuk melatih jaringan. Ilustrasi menggunakan peta $A^1$ dan $A^2$ pada **Tabel 4.6**, lalu menerapkan kepala tanpa *dropout* agar operasi pembobotan spasial dapat ditelusuri. Peta ini diperlakukan sebagai masukan tetap bagi kepala inferensi lokal; ia berasal dari *forward* pelatihan contoh sebelumnya, sehingga bukan hasil menjalankan seluruh jaringan pada mode evaluasi. Pada eksperimen sebenarnya, model masuk mode evaluasi, tetapi pelacakan gradien tetap diaktifkan untuk visualisasi. Tidak ada pembaruan parameter Adam ketika peta dibuat.
 
-### 4.7.3 Analisis kesalahan
+Untuk target laki-laki, skor adalah $s^1=z_{\mathrm{lokal}}=0{,}8h_1-0{,}5h_2+0{,}1$. Karena setiap fitur hasil agregasi adalah rerata empat lokasi, gradien pada tiap lokasi adalah 0,8/4 pada kanal pertama dan −0,5/4 pada kanal kedua. Rerata gradien tersebut membentuk bobot kanal Grad-CAM ([Selvaraju et al., 2017](https://arxiv.org/abs/1610.02391)):
 
-Matriks kebingungan untuk setiap skenario digunakan untuk mengidentifikasi arah kesalahan klasifikasi, bukan sekadar jumlah prediksi yang benar. Kasus *false positive* dan *false negative* dapat diperiksa secara deskriptif menurut sumber, kondisi citra yang diizinkan dalam dataset, dan kelompok usia yang cukup besar jika metadata serta persetujuan penggunaan memungkinkan. Analisis ini harus memperhatikan ukuran sel agar contoh kecil tidak ditafsirkan sebagai pola umum. Gambar individual yang ditampilkan dalam naskah memerlukan pemeriksaan anonimisasi dan izin, sementara catatan kasus internal cukup menggunakan ID penelitian yang tidak mengungkap tanggal lahir, tanggal pengambilan, atau identitas pasien.
+$$
+\begin{aligned}
+\alpha_k^1&=\frac{1}{4}\sum_{r,s}\frac{\partial s^1}{\partial A^k_{rs}},\\
+\alpha_1^1&=0{,}2,\qquad\alpha_2^1=-0{,}125,\\
+L^1&=\operatorname{ReLU}(0{,}2A^1-0{,}125A^2).
+\end{aligned}
+\tag{4.25}
+$$
 
-## 4.8 Perancangan Analisis Grad-CAM
+$$
+L^1=\operatorname{ReLU}\left(\begin{bmatrix}-0{,}101457&-0{,}066194\\-0{,}049198&0{,}344400\end{bmatrix}\right)
+=\begin{bmatrix}0{,}000000&0{,}000000\\0{,}000000&0{,}344400\end{bmatrix}.
+\tag{4.26}
+$$
 
-Grad-CAM menggunakan gradien terhadap representasi lapisan konvolusional untuk menghasilkan peta lokasi yang berhubungan dengan skor kelas (Selvaraju et al., 2017). Lapisan target direncanakan dari blok konvolusional terakhir EfficientNet-B4 yang masih memiliki peta spasial. Nama modul tepat, metode interpolasi, resolusi peta, normalisasi/skala warna, dan nilai transparansi *overlay* harus dibekukan dan dilaporkan setelah versi implementasi diketahui; warna yang tampak sama tidak boleh otomatis dianggap besaran atribusi yang setara antarmodel. Citra sebelum normalisasi, *heatmap*, dan *overlay* dipasangkan dengan ID anonim dan *checkpoint* pembuatnya. **[PERLU DIKUNCI]**
+ReLU meniadakan tiga nilai negatif dan mempertahankan nilai kanan bawah sekitar 0,344400. Jika peta dibagi maksimum positifnya, tampilan normalisasi adalah $\left[\begin{smallmatrix}0&0\\0&1\end{smallmatrix}\right]$. Lokasi tersebut hanya koordinat grid sintetis, bukan area anatomi atau bukti biologis. Pada target perempuan, skor $s^0=-z_{\mathrm{lokal}}$ mengubah tanda gradien sebelum ReLU. Karena itu, peta target perempuan berbeda dari peta target laki-laki dan target harus selalu dicantumkan. Hasil ini tidak dapat diperoleh dengan memakai gradien *loss* pelatihan pada **Tabel 4.8** sebagai bobot Grad-CAM.
 
-Dengan satu *logit* $z$ untuk kelas laki-laki, skor target Grad-CAM dirancang sebagai $z$ untuk kelas laki-laki dan $-z$ untuk kelas perempuan; kesesuaiannya dengan pustaka yang dipakai diverifikasi pada Bab 5. **Perbandingan utama baseline–tuned** menggunakan ID citra, sumber/skenario, seed berpasangan, dan **kelas target yang sama, yaitu label acuan yang telah diverifikasi**, sehingga dua peta tidak berubah target hanya karena prediksinya berbeda. Analisis tambahan untuk kasus salah boleh menjelaskan **kelas prediksi** model; peta itu diberi label terpisah dan tidak disejajarkan sebagai perbandingan utama dengan peta target label acuan.
-
-Pemilihan pasangan citra untuk analisis utama ditentukan dengan aturan ID yang pra-tetap pada kedua sumber dan kedua label, tanpa memilih contoh karena *heatmap*-nya tampak menarik. Aturan sampling analisis kesalahan yang bergantung pada status benar/salah didefinisikan sebelum tes; jika suatu kelompok tidak memiliki kasus, sel ditandai tidak tersedia, bukan diisi secara subjektif. Jumlah contoh, seed/checkpoint visualisasi, dan aturan pemilihan ID masih **[PERLU DIKUNCI]**. Setiap pasangan didokumentasikan dengan ID anonim, label, prediksi kedua model, probabilitas, status benar/salah, sumber, skenario, konfigurasi, seed, dan *checkpoint*. Fokus pada wilayah dentoalveolar, mandibula, maksila, tepi, penanda, serta latar belakang dijelaskan deskriptif, bukan diagnosis mekanisme model.
-
-Sebagai pemeriksaan kewajaran, Bab 5 harus menguji keselarasan *overlay* dengan citra setelah resize/padding dan *sanity check* Grad-CAM, misalnya apakah peta berubah ketika parameter model diacak menurut prosedur yang didokumentasikan. Jika peta tetap serupa pada kontrol tersebut, interpretasi perlu ditahan. Grad-CAM beresolusi terbatas, tidak memiliki anotasi struktur dari ahli, dan **bukan** satu-satunya alat untuk mendeteksi kebocoran teks, identitas, atau *shortcut* sumber; audit langsung Bagian 4.3.1 mendahuluinya. Pernyataan hasil dibatasi pada lokasi yang **tampak** memiliki aktivasi, tanpa klaim bahwa area itu pasti dasar biologis klasifikasi.
-
-## 4.9 Ilustrasi Manual Sintetis dan Pemeriksaan Rancangan
-
-Malik (2025) menempatkan arsitektur, alur pelatihan, prediksi, dan manualisasi pada Bab IV skripsinya. Penelitian ini mengambil **fungsi perancangan** tersebut, bukan algoritme atau nilai parameternya. Untuk EfficientNet-B4 pralatih, manualisasi seluruh blok konvolusional dan propagasi baliknya tidak diperlukan di sini; ilustrasi yang relevan ialah satu *logit* menuju probabilitas, BCE, keputusan kelas, dan matriks kebingungan. Contoh berikut **sepenuhnya sintetis**, bukan radiograf pasien, bukan uji implementasi, dan bukan hasil penelitian.
-
-Misalkan empat sampel ilustratif mempunyai label $y=[1,1,0,0]$ dan probabilitas keluaran $p=[0{,}8,0{,}2,0{,}2,0{,}8]$. Jika ambang sementara $\tau=0{,}5$, prediksi kelas menjadi $[1,0,0,1]$. Menurut definisi kelas positif laki-laki, diperoleh $TP=1$, $FN=1$, $TN=1$, dan $FP=1$. Karena *sensitivity* dan *specificity* masing-masing $0{,}5$, *balanced accuracy* contoh ini juga $0{,}5$; *accuracy*, *precision*, *recall*, dan F1-*score* masing-masing $0{,}5$. Nilai BCE rerata untuk keempat probabilitas tersebut adalah $-[\ln(0{,}8)+\ln(0{,}2)+\ln(0{,}8)+\ln(0{,}2)]/4\approx0{,}9163$. Perhitungan ini hanya memperlihatkan konsistensi antara pengodean label, fungsi loss, ambang, dan metrik.
-
-Sebelum pelatihan nyata, Bab 5 harus memuat uji implementasi atas bentuk/dtype tensor dan label, satu *logit* tanpa sigmoid ganda saat `BCEWithLogitsLoss`, perhitungan metrik termasuk penyebut nol, pemeriksaan non-irisan komponen lintas sumber/subset, serta identitas hash manifest. Pemeriksaan citra hasil padding/resize dan masking memastikan anatomi tetap ada dan teks identitas tidak lolos. Uji inferensi memastikan *checkpoint* serta ambang sama pada pasangan internal–lintas sumber; uji Grad-CAM memastikan target kelas, lapisan, dan posisi *overlay* sesuai. Hasil uji teknis, versi pustaka/bobot dan konfigurasi nyata ditempatkan di Bab 5. Selama pemeriksaan ini dan keputusan pembimbing belum selesai, Bab IV tetap rancangan provisional, bukan bukti sistem telah tervalidasi.
-
-## Catatan yang harus diselesaikan sebelum naskah final
-
-1. **[MENUNGGU DOSPEM]** Penelaah/adjudikator QC, verifikasi usia termasuk presisi batas 18,0 tahun, provenance label, de-identifikasi, izin penelitian/publikasi, karantina keterkaitan lintas sumber, dan manifest final berversi; belum ada kegiatan QC atau perubahan dataset untuk draf ini.
-2. **[PERLU DIKUNCI]** Baseline lengkap, ruang/urutan/anggaran tuning, seed pencarian dan tiga seed final, kebijakan trial gagal, aturan *checkpoint*, kalibrasi ambang, serta versi perangkat lunak/bobot saat implementasi.
-3. **[PERLU DIKUNCI]** Metrik utama **dan perbandingan/inferensi primer atau status seluruh perbandingan deskriptif**, aturan NA, target ketidakpastian dan interval, audit *shortcut*, prosedur Grad-CAM berpasangan, serta dokumen pembekuan global sebelum E1–E4.
-4. **[MENUNGGU DOSPEM] Gerbang desain dan lintas bab belum terpenuhi:** perubahan proposal menjadi empat skenario tanpa model gabungan harus disetujui sebelum pelatihan/pengujian; Bab I–III dan naskah kerja lain kemudian harus menyamakan angka mentah versus *cleaned*, unit citra versus pasien, fungsi loss, serta penghapusan model/skenario gabungan dari rencana final. Bab IV ini tidak menyatakan seluruh naskah sudah konsisten.
-
-## Referensi teknis yang digunakan dalam rancangan
-
-- Malik, D. R. (2025). *Penerapan domain generalization dengan mixture of multiple latent domains untuk mengatasi domain shifting dalam network intrusion detection system* [Skripsi sarjana, Universitas Brawijaya]. Bab IV digunakan sebagai contoh struktur perancangan, bukan sumber pengaturan eksperimen penelitian ini.
-- Tan, M., & Le, Q. V. (2019). *EfficientNet: Rethinking model scaling for convolutional neural networks*. Proceedings of the 36th International Conference on Machine Learning, 6105–6114. https://proceedings.mlr.press/v97/tan19a.html
-- Selvaraju, R. R., et al. (2017). *Grad-CAM: Visual explanations from deep networks via gradient-based localization*. Proceedings of the IEEE International Conference on Computer Vision, 618–626. https://doi.org/10.1109/ICCV.2017.74
-- PyTorch. *BCEWithLogitsLoss documentation*. https://docs.pytorch.org/docs/main/generated/torch.nn.BCEWithLogitsLoss.html
-- Torchvision. *EfficientNet-B4 weights and inference transforms*. https://docs.pytorch.org/vision/main/models/generated/torchvision.models.efficientnet_b4.html
+Pada visualisasi penelitian, peta beresolusi rendah diinterpolasi dan ditumpangkan pada citra setelah praproses dengan aturan yang sama antarmodel. Skala, warna, transparansi, dan penanganan peta nol seluruhnya harus tetap, tanpa memilih pengaturan karena peta terlihat menarik. Delapan citra mengikuti aturan pemilihan pada 4.1.6. Interpretasi tetap kualitatif dan tidak membuktikan struktur penentu jenis kelamin atau pengaruh kausal perangkat. Perhitungan manual menunjukkan mekanisme pembentukan peta dan perbedaannya dari *backward* pelatihan, bukan hasil penilaian radiograf atau verifikasi pakar anatomi.
