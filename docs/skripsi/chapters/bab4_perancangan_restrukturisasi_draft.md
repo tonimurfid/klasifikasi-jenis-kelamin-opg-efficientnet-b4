@@ -2,7 +2,7 @@
 
 Bab ini menjelaskan penyiapan data, perancangan sistem klasifikasi, aliran komputasi EfficientNet-B4, serta rancangan pelatihan dan pengujian. Urutan pembahasan bergerak dari data dan model menuju propagasi maju, propagasi mundur, prediksi, evaluasi, lalu contoh perhitungan. EfficientNet-B4 digunakan sebagai arsitektur yang sudah tersedia dan disesuaikan pada kepala klasifikasi biner; penelitian ini tidak merancang arsitektur baru. Contoh perhitungan menggunakan jaringan berdimensi kecil untuk menunjukkan jenis operasi yang digunakan, bukan untuk menggantikan seluruh ukuran dan pengulangan blok EfficientNet-B4. Implementasi perangkat lunak dijelaskan pada Bab V, sedangkan skor dan analisis hasil eksperimen ditempatkan pada Bab VI.
 
-## 4.1 Pengumpulan dan Penyiapan Dataset
+## 4.1 Pengumpulan, Pembersihan, dan Praproses Dataset
 
 ### 4.1.1 Sumber dan Karakteristik Data
 
@@ -20,7 +20,7 @@ Jumlah gabungan pada **Tabel 4.1** hanya menunjukkan inventaris citra yang terse
 
 ### 4.1.2 Pemeriksaan Kelayakan dan Pembersihan Data
 
-Penyiapan dimulai dengan pemeriksaan keterhubungan antara citra dan metadata, termasuk asal sumber, label, serta informasi usia. Kriteria umur diterapkan sebelum pengembangan model: citra dengan usia kurang dari 18,0 tahun tidak masuk, sedangkan citra berusia tepat 18,0 tahun tetap masuk. Berkas yang tidak sesuai ruang lingkup radiograf panoramik atau tidak dapat digunakan menurut kriteria mutu yang telah ditetapkan dikeluarkan dari kumpulan penelitian. Kehilangan sebagian gigi, tambalan, mahkota, jembatan, atau implan yang lazim tidak otomatis menjadi alasan eksklusi. Dengan demikian, seleksi mutu tidak ditujukan untuk menghasilkan citra gigi yang seragam atau sempurna, melainkan untuk menjaga keterbacaan dan kesesuaian data dengan tujuan penelitian.
+Penyiapan dimulai dengan pemeriksaan keterhubungan antara citra dan metadata, termasuk asal sumber, label, serta informasi usia. Kriteria umur diterapkan sebelum pengembangan model: citra dengan usia kurang dari 18,0 tahun tidak masuk, sedangkan citra berusia tepat 18,0 tahun tetap masuk. Berkas yang tidak sesuai ruang lingkup radiograf panoramik atau tidak dapat digunakan menurut kriteria mutu yang telah ditetapkan dikeluarkan dari kumpulan penelitian. Citra yang ditandai untuk peninjauan mutu, baik berasal dari FKG UB maupun IIUM, ditelaah oleh pihak FKG UB. Pemeriksaan metadata, termasuk asal sumber, label, dan usia, tetap dilakukan menurut kriteria penelitian. Kehilangan sebagian gigi, tambalan, mahkota, jembatan, atau implan yang lazim tidak otomatis menjadi alasan eksklusi. Dengan demikian, seleksi mutu tidak ditujukan untuk menghasilkan citra gigi yang seragam atau sempurna, melainkan untuk menjaga keterbacaan dan kesesuaian data dengan tujuan penelitian.
 
 Pembersihan juga menangani berkas yang identik secara tepat. Jika beberapa berkas mempunyai isi citra yang sama, hanya satu salinan yang dipertahankan. Citra yang hampir sama tidak otomatis dikeluarkan; keterkaitannya dicatat untuk pembagian data agar anggota kelompok tidak tersebar di bagian latih, validasi, dan uji. Alasan eksklusi ditelusuri terhadap daftar pemeriksaan mutu, bukan ditentukan dari prediksi model. Seleksi dan jumlah tahapannya pada **Tabel 4.2** menjelaskan asal angka akhir pada **Tabel 4.1**, tanpa menyatakan bahwa setiap citra sama dengan satu pasien berbeda.
 
@@ -33,6 +33,20 @@ Pembersihan juga menangani berkas yang identik secara tepat. Jika beberapa berka
 | Sesudah seleksi lanjutan | 313 | 1.260 | 1.573 |
 
 Selisih 127 citra antara inventaris awal dan hasil pembersihan awal berasal dari IIUM, sedangkan seleksi lanjutan mengeluarkan 6 citra FKG UB dan 34 citra IIUM. **Tabel 4.2** menyajikan aliran jumlah, bukan daftar diagnosis atau alasan spesifik setiap berkas. Penyajian terperinci alasan eksklusi harus mengikuti catatan pemeriksaan per citra; jumlah tahap saja tidak cukup untuk menyimpulkan kategori eksklusi. Data yang dipertahankan selanjutnya menjadi dasar pembagian dan pengujian pada bagian berikut, tanpa pembersihan ulang berdasarkan kinerja model.
+
+### 4.1.3 Praproses Citra
+
+Setiap citra yang dipertahankan disiapkan menjadi masukan tiga kanal berukuran 380 × 380 piksel. Pemeriksaan orientasi, penambahan *padding* simetris, perubahan ukuran, replikasi intensitas *grayscale*, dan normalisasi mengikuti aturan yang sama pada kedua sumber. Penambahan *padding* ditujukan untuk mempertahankan cakupan anatomi tanpa pemotongan pusat secara otomatis. Aturan interpolasi, intensitas *padding*, dan statistik normalisasi yang sesuai bobot pralatih ditetapkan sebelum model pembanding dikembangkan. Seluruh transformasi diterapkan pada masukan model; berkas citra asal tetap dipertahankan untuk penelusuran.
+
+Setelah data dibagi sebagaimana dirancang pada §4.2.2, augmentasi ringan hanya diterapkan pada bagian latih. Rotasi, translasi, serta perubahan kecerahan dan kontras dibatasi agar tidak menghasilkan tampilan radiograf yang menyimpang secara berlebihan. Rentang, peluang, dan urutan augmentasi ditetapkan sebelum pelatihan *baseline* dan penyesuaian hiperparameter, lalu dipertahankan untuk kedua sumber serta semua *seed* pembanding. Bagian validasi dan uji menerima transformasi deterministik yang sama tanpa augmentasi acak. Perbedaan perlakuan itu diringkas pada **Tabel 4.3** dan mencegah data uji ikut menentukan parameter transformasi.
+
+**Tabel 4.3 Aturan Transformasi Menurut Bagian Data**
+
+| Tahap | Latih | Validasi | Uji |
+| --- | --- | --- | --- |
+| Pemeriksaan orientasi, *padding*, perubahan ukuran 380 × 380 | Ya | Ya | Ya |
+| Replikasi *grayscale* menjadi tiga kanal dan normalisasi | Ya | Ya | Ya |
+| Rotasi, translasi, dan perubahan intensitas ringan | Ya | Tidak | Tidak |
 
 ## 4.2 Perancangan Alur Sistem dan Arsitektur Model
 
@@ -63,19 +77,9 @@ flowchart TD
 
 Panah yang menghubungkan bagian data uji dengan pengujian pada **Gambar 4.1** menunjukkan penggunaan bagian uji yang sama pada model internal dan model lintas sumber, bukan pemanfaatannya untuk memilih bobot. Sebelum hasil pengujian dibuka, aturan pembagian, transformasi, pelatihan, penyesuaian hiperparameter, pemilihan *checkpoint*, metrik, serta contoh Grad-CAM harus telah ditetapkan. Tidak ada pelatihan ulang pada sumber tujuan selama pengujian lintas sumber. Kedua jalur model memakai kelas positif dan ambang prediksi yang sama agar perbandingan tidak mencampur perbedaan rancangan dengan perbedaan sumber data.
 
-### 4.2.2 Pembagian dan Praproses Citra
+### 4.2.2 Perancangan Pembagian Data
 
-Pembagian dirancang pada masing-masing sumber dengan sasaran 70% data latih, 15% data validasi, dan 15% data uji. Citra identik telah disisihkan pada pembersihan, sedangkan citra hampir sama yang dipertahankan harus berada dalam bagian yang sama. Jika identitas atau hubungan citra dapat ditelusuri melintasi sumber, hubungan itu juga menjadi batas kelompok pembagian. Distribusi label diupayakan tetap terwakili, tetapi integritas kelompok lebih penting daripada tercapainya persentase yang tepat. Pembagian tersebut belum dinyatakan sebagai hasil yang telah dijalankan; jumlah per bagian, nilai *seed* pembagian, dan pemeriksaan kebocoran dicatat saat implementasi. Bagian uji tidak digunakan untuk memilih pembagian ulang akibat skor model yang rendah.
-
-Setiap citra diarahkan menjadi masukan tiga kanal berukuran 380 × 380 piksel. Pemeriksaan orientasi, penambahan *padding* simetris, perubahan ukuran, replikasi intensitas *grayscale*, dan normalisasi mengikuti aturan yang sama pada kedua sumber. Penambahan *padding* ditujukan untuk mempertahankan cakupan anatomi tanpa pemotongan pusat secara otomatis. Augmentasi ringan hanya berlaku pada data latih, sedangkan validasi dan uji menerima transformasi deterministik. Interpolasi, intensitas *padding*, statistik normalisasi, serta batas rotasi atau perubahan intensitas ditentukan sebelum pengembangan model pembanding. Praproses pada masukan model tidak mengganti berkas citra asal.
-
-**Tabel 4.3 Aturan Transformasi Menurut Bagian Data**
-
-| Tahap | Latih | Validasi | Uji |
-| --- | --- | --- | --- |
-| Pemeriksaan orientasi, *padding*, perubahan ukuran 380 × 380 | Ya | Ya | Ya |
-| Replikasi *grayscale* menjadi tiga kanal dan normalisasi | Ya | Ya | Ya |
-| Rotasi, translasi, dan perubahan intensitas ringan | Ya | Tidak | Tidak |
+Pembagian dirancang pada masing-masing sumber dengan sasaran 70% data latih, 15% data validasi, dan 15% data uji. Citra identik telah disisihkan pada pembersihan, sedangkan citra hampir sama yang dipertahankan harus berada dalam bagian yang sama. Jika identitas atau hubungan citra dapat ditelusuri melintasi sumber, hubungan itu juga menjadi batas kelompok pembagian. Distribusi label diupayakan tetap terwakili, tetapi integritas kelompok lebih penting daripada tercapainya persentase yang tepat. Pembagian tersebut belum dinyatakan sebagai hasil yang telah dijalankan; jumlah per bagian, nilai *seed* pembagian, dan pemeriksaan kebocoran dicatat saat implementasi. Bagian uji tidak digunakan untuk memilih pembagian ulang akibat skor model yang rendah. Setelah pembagian ditetapkan, transformasi menurut **Tabel 4.3** diterapkan sesuai peran tiap bagian data.
 
 ### 4.2.3 Arsitektur EfficientNet-B4 untuk Klasifikasi Biner
 
@@ -168,7 +172,7 @@ Manualisasi menggunakan satu jaringan ilustratif berdimensi kecil untuk memperli
 
 #### 4.9.1.1 Konvolusi Awal
 
-Masukan ilustratif terdiri atas tiga kanal berukuran kecil dengan kernel dan *stride* yang ditentukan sebelum penghitungan. Setiap elemen keluaran diperoleh dari penjumlahan perkalian nilai jendela masukan dan kernel, dengan aturan *padding* yang dinyatakan secara eksplisit. Lembar perhitungan perlu menunjukkan sekurang-kurangnya satu lokasi secara terurai, kemudian menampilkan keseluruhan peta keluaran agar hasil berikutnya dapat ditelusuri ke nilai yang sama. Ukuran kecil dipilih hanya untuk kelayakan manualisasi; ukuran masukan model penelitian tetap mengikuti §4.2.2.
+Masukan ilustratif terdiri atas tiga kanal berukuran kecil dengan kernel dan *stride* yang ditentukan sebelum penghitungan. Setiap elemen keluaran diperoleh dari penjumlahan perkalian nilai jendela masukan dan kernel, dengan aturan *padding* yang dinyatakan secara eksplisit. Lembar perhitungan perlu menunjukkan sekurang-kurangnya satu lokasi secara terurai, kemudian menampilkan keseluruhan peta keluaran agar hasil berikutnya dapat ditelusuri ke nilai yang sama. Ukuran kecil dipilih hanya untuk kelayakan manualisasi; ukuran masukan model penelitian tetap mengikuti §4.1.3.
 
 #### 4.9.1.2 Normalisasi *Batch* dan Aktivasi SiLU
 

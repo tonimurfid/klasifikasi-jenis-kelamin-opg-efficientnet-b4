@@ -26,3 +26,7 @@ Langkah berikutnya ialah melengkapi workbook dengan rumus *forward* ekspansi–*
 - Pastikan **Tabel 4.1–4.7** cocok dengan Bab III; periksa nomor tabel dan letak gambar ulang saat ekspor Word.
 - Periksa kembali penggunaan huruf miring untuk istilah asing dan gaya daftar pustaka sesuai pedoman fakultas. Sitasi dalam draf masih memakai tautan kerja, belum format akhir Zotero.
 - Saat manualisasi lengkap, pindahkan hanya angka yang dapat ditelusuri ke rumus spreadsheet, bukan angka yang sekadar cocok dengan skrip verifikasi.
+
+## Penyesuaian 29 September 2026
+
+Praproses dipindahkan dari 4.2.2 ke 4.1.3 agar alur 4.1 mencakup sumber data, pembersihan, dan penyiapan masukan. 4.2.2 kini membahas pembagian data saja; rujukan silang dari manualisasi ke ukuran masukan diperbarui. Penomoran tabel tidak berubah. Peneliti kemudian mengonfirmasi bahwa pihak FKG UB menelaah seluruh citra yang ditandai untuk peninjauan mutu dari **kedua** sumber, bukan hanya citra FKG UB. Kalimat Bab III dan Bab IV diselaraskan berdasarkan konfirmasi ini; naskah tidak menyatakan bahwa setiap citra yang tidak ditandai ikut ditelaah. Pemeriksaan metadata dan usia tetap dibedakan dari penelaahan mutu. Jejak atau catatan penelaahan FKG UB atas citra bertanda dari kedua sumber sebaiknya disimpan sebagai bukti saat naskah difinalkan.
