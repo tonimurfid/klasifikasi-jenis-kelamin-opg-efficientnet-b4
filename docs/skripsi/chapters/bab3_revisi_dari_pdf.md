@@ -82,7 +82,7 @@ Kesesuaian berkas, asal sumber, label jenis kelamin, usia, orientasi, dan keterb
 
 Praproses meliputi pemeriksaan orientasi, penyesuaian area citra dengan aturan yang sama, *padding* simetris agar rasio aspek terjaga, perubahan ukuran menjadi 380 × 380 piksel, replikasi citra *grayscale* menjadi tiga kanal, dan normalisasi sesuai bobot pralatih. Augmentasi ringan berupa rotasi, translasi, serta penyesuaian kecerahan dan kontras diterapkan hanya pada data latih. Data validasi dan uji menerima transformasi deterministik yang sama untuk seluruh model.
 
-Daftar citra dewasa ditetapkan setelah pemeriksaan data, sedangkan pembagian data latih, validasi, dan uji dilakukan secara terpisah untuk FKG UB dan IIUM. Target proporsinya 70%/15%/15% dengan mempertimbangkan label. Salinan berkas identik diperiksa menggunakan SHA-256; citra yang sangat mirip diperiksa lebih lanjut sebelum dikelompokkan agar kemungkinan pengambilan berulang tidak tersebar ke subset berbeda. Seluruh citra dalam kelompok yang sama ditempatkan pada subset yang sama, termasuk jika keterkaitannya melintasi dua sumber. Karena ukuran kelompok dapat berbeda, proporsi akhir mungkin tidak persis sama dengan target. Pengelompokan berdasarkan kemiripan citra tidak membuktikan identitas pasien unik. Penetapan subset dicatat sebelum pelatihan, lalu digunakan secara tetap untuk baseline, hasil penyesuaian hiperparameter, serta ketiga *seed* pelatihan.
+Daftar citra dewasa ditetapkan setelah pemeriksaan data. Pembagian kemudian dibekukan secara terpisah untuk FKG UB dan IIUM dengan stratifikasi menurut label pada tingkat kelompok citra, bukan pengacakan tiap citra. Targetnya 70% latih, 15% validasi, dan 15% uji dengan *seed* pembagian 20260929. Salinan berkas identik telah disisihkan; citra terkait yang dipertahankan ditempatkan dalam kelompok yang sama agar tidak melintasi bagian data. Pada data ini, 1.505 kelompok dapat dibagi tanpa melanggar kelompok atau mencampur label/sumber dalam satu kelompok. Hasilnya, FKG UB mempunyai 219 citra latih (137 perempuan, 82 laki-laki), 47 validasi (29 perempuan, 18 laki-laki), dan 47 uji (29 perempuan, 18 laki-laki); IIUM mempunyai 882 latih (562 perempuan, 320 laki-laki), 189 validasi (120 perempuan, 69 laki-laki), dan 189 uji (120 perempuan, 69 laki-laki). Pengelompokan konservatif tidak membuktikan identitas pasien unik. Pembagian ini digunakan tetap pada *baseline*, pencarian hiperparameter, dan tiga *seed* pelatihan final; data uji tidak dipakai untuk memilih ulang pembagian.
 
 ### 3.5.2 Perancangan Model
 
@@ -120,10 +120,10 @@ Panel A — Skenario dan metrik utama
 
 | ID | Data latih | Data uji | Konfigurasi | Seed | n uji (P/L) | BA |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 | FKG UB | FKG UB | Baseline / hasil penyesuaian | 1–3 | — | — |
-| E2 | FKG UB | IIUM | Baseline / hasil penyesuaian | 1–3 | — | — |
-| E3 | IIUM | IIUM | Baseline / hasil penyesuaian | 1–3 | — | — |
-| E4 | IIUM | FKG UB | Baseline / hasil penyesuaian | 1–3 | — | — |
+| E1 | FKG UB | FKG UB | Baseline / hasil penyesuaian | 1103, 2207, 3301 | 29/18 | — |
+| E2 | FKG UB | IIUM | Baseline / hasil penyesuaian | 1103, 2207, 3301 | 120/69 | — |
+| E3 | IIUM | IIUM | Baseline / hasil penyesuaian | 1103, 2207, 3301 | 120/69 | — |
+| E4 | IIUM | FKG UB | Baseline / hasil penyesuaian | 1103, 2207, 3301 | 29/18 | — |
 
 Panel B — Metrik pelengkap berdasarkan ID skenario
 

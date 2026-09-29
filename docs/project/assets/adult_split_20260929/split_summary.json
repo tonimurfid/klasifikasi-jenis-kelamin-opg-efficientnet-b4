@@ -1,0 +1,89 @@
+{
+  "algorithm": "SHA256-seeded group order; exact subset-sum test then val per source+label; largest-remainder 70/15/15 quotas",
+  "final_training_seeds": [
+    1103,
+    2207,
+    3301
+  ],
+  "fractions": {
+    "test": 0.15,
+    "train": 0.7,
+    "val": 0.15
+  },
+  "group_counts": {
+    "fkg_ub": {
+      "test": 47,
+      "train": 216,
+      "val": 43
+    },
+    "iium": {
+      "test": 182,
+      "train": 839,
+      "val": 178
+    }
+  },
+  "group_overlap_count": 0,
+  "image_counts": {
+    "fkg_ub": {
+      "test": {
+        "female": 29,
+        "male": 18
+      },
+      "train": {
+        "female": 137,
+        "male": 82
+      },
+      "val": {
+        "female": 29,
+        "male": 18
+      }
+    },
+    "iium": {
+      "test": {
+        "female": 120,
+        "male": 69
+      },
+      "train": {
+        "female": 562,
+        "male": 320
+      },
+      "val": {
+        "female": 120,
+        "male": 69
+      }
+    }
+  },
+  "mixed_group_count": 0,
+  "no_training_or_evaluation_run": true,
+  "search_seed": 8128,
+  "source_dataset_version": "adult_age18plus v1.1.0-20260923",
+  "source_label_targets": {
+    "fkg_ub_female": {
+      "test": 29,
+      "train": 137,
+      "val": 29
+    },
+    "fkg_ub_male": {
+      "test": 18,
+      "train": 82,
+      "val": 18
+    },
+    "iium_female": {
+      "test": 120,
+      "train": 562,
+      "val": 120
+    },
+    "iium_male": {
+      "test": 69,
+      "train": 320,
+      "val": 69
+    }
+  },
+  "source_manifest_sha256": "d0cdadf3f8ff3c9d316f362a3048f81fc0ae44ee3b6d3b43dc401c1da9796ad3",
+  "split_manifest_sha256": "a18862b353691d9353cda5e1f47117076045fba4e5937b783a7889362c5825f0",
+  "split_seed": 20260929,
+  "status": "FROZEN_SPLIT_NOT_TRAINED",
+  "test_label_used_for_tuning": false,
+  "total_groups": 1505,
+  "total_images": 1573
+}

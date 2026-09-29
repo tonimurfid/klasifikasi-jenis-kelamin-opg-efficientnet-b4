@@ -92,7 +92,7 @@ def unpack(x, attr='value'):
     return getattr(x, attr)
 
 
-def run(overrides=None, backward=True):
+def run(overrides=None, backward=True, return_nodes=False):
     overrides = overrides or {}
     leaves, params, trace, stats = {}, {}, {}, {}
 
@@ -203,7 +203,7 @@ def run(overrides=None, backward=True):
                 for s in range(2)] for r in range(2)]
     cam = [[max(0,a) for a in row] for row in cam_raw]
     eval_z = sum(head_w[c].value*h[c].value for c in range(2))+head_b.value
-    return {'trace': {key:unpack(value) for key,value in trace.items()},
+    result = {'trace': {key:unpack(value) for key,value in trace.items()},
             'trace_grads': {key:unpack(value,'grad') for key,value in trace.items()},
             'bn_stats': stats,
             'parameters': {key:value.value for key,value in params.items()},
@@ -213,6 +213,10 @@ def run(overrides=None, backward=True):
             'gradcam': {'local_inference_logit':eval_z, 'raw':cam_raw, 'relu':cam},
             'adam_stem_center': params['stem.0.1.1'].value-
             1e-4*params['stem.0.1.1'].grad/(abs(params['stem.0.1.1'].grad)+1e-8)}
+    if return_nodes:
+        # Used only by the formula-workbook builder; default JSON stays numeric.
+        result['_node_references'] = {'trace': trace, 'params': params, 'leaves': leaves}
+    return result
 
 
 def verify(result):
