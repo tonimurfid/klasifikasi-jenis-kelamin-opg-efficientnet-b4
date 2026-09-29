@@ -1,4 +1,6 @@
-# Manualisasi EfficientNet: contoh kecil berformula penuh
+# Manualisasi EfficientNet: audit rinci contoh kecil
+
+Untuk pembacaan awal yang lebih mudah, gunakan dahulu [versi ringkas dengan penjelasan setiap langkah](../manualisasi_mbconv_ringkas_20260929/README.md). Workbook pada folder ini tetap disimpan sebagai audit gradien jaringan kecil yang lebih lengkap.
 
 `manualisasi_efficientnet_b4_rumus_lengkap.xlsx` menghitung satu jaringan kecil yang mewakili **jenis operasi** EfficientNet-B4. Sebanyak 48 elemen masukan dan 77 parameter sintetis membentuk 1.172 node graf. Workbook memuat 2.734 rumus sel yang tersambung dari masukan melalui konvolusi awal, BN/SiLU, ekspansi, *depthwise*, SE, proyeksi, *stochastic depth*/residual, konvolusi akhir, agregasi, *dropout*, kepala, BCE, dan gradien balik sampai masukan. Langkah Adam untuk bobot kernel awal serta bobot kepala memakai gradien yang dihitung dalam workbook, bukan gradien yang diimpor. Sheet `Jejak` menampilkan nilai dan gradien per tahap, sedangkan `Forward`/`Backward` memperlihatkan rumus primitif yang dapat diaudit.
 

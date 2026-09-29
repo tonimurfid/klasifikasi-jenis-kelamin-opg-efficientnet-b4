@@ -167,67 +167,69 @@ Sesudah bagian uji ditetapkan tetapi sebelum prediksi dilihat, dari masing-masin
 
 ## 4.9 Manualisasi
 
-Manualisasi menggunakan jaringan ilustratif berdimensi kecil untuk menunjukkan hubungan antara rumus, nilai antara, dan keluaran. Lembar kerja berformula menghubungkan masukan, parameter, propagasi maju, BCE, gradien sampai masukan, dan satu langkah pembaruan bobot; nilai representatifnya disajikan berikut ini. Contoh memakai tiga kanal masukan $4\times4$, satu kanal konvolusi awal, satu blok MBConv dengan ekspansi menjadi dua kanal, dua kanal konvolusi akhir, dan satu *logit*. Seluruh angka bersifat sintetis: bukan radiograf penelitian, bobot pralatih yang sesungguhnya, ataupun skor E1–E4. Satu blok perwakilan dipakai untuk menguraikan jenis operasi EfficientNet-B4, bukan menyatakan bahwa seluruh blok B4 dihitung satu per satu.
+Manualisasi menggunakan contoh sintetis yang sengaja kecil agar aliran perhitungan dapat diikuti tanpa menyalin seluruh arsitektur EfficientNet-B4 ke lembar kerja. Masukan contoh berupa satu kanal $5\times5$; satu blok MBConv ilustratif memuat ekspansi menjadi dua kanal, konvolusi *depthwise* berkernel $5\times5$, SE, proyeksi, dan residual. Jumlah kanal, ukuran, serta *stride* contoh disederhanakan dan tidak diklaim sama dengan setiap tahap B4. Sesudah itu, dua kanal fitur diproses oleh agregasi, *dropout*, kepala satu *logit*, dan BCE. Lembar kerja menampilkan nama setiap lapisan, rumus, hasil contoh, serta tautan ke sel rumusnya. Propagasi mundur numerik sengaja dibatasi pada kepala klasifikasi, agregasi, dan satu langkah Adam; mekanisme gradien bagian awal dijelaskan secara konseptual pada §4.4. Contoh ini bukan radiograf penelitian, bobot pralatih, maupun skor E1–E4, dan tidak menyatakan bahwa semua blok EfficientNet-B4 dihitung numerik.
 
 ### 4.9.1 Propagasi Maju
 
 #### 4.9.1.1 Konvolusi Awal
 
-Setiap kanal masukan memiliki baris pertama $(0{,}1,0{,}2,0{,}3,0{,}4)$, dan nilainya bertambah $0{,}4$ pada baris berikutnya. Kernel $3\times3$ pada ketiga kanal bernilai $1/30$ per elemen, dengan *stride* 2 dan *padding* berisi nol selebar satu piksel. Sebagai contoh, posisi kiri atas hanya menerima bagian valid $2\times2$ dari setiap kanal, sehingga $u_{1,1}=3(0{,}1+0{,}2+0{,}5+0{,}6)/30=0{,}14$. Hasil seluruh posisi adalah $U=\left[\begin{smallmatrix}0{,}14&0{,}30\\0{,}57&0{,}99\end{smallmatrix}\right]$. Ketiga kanal dijumlahkan sebelum normalisasi; ukuran kecil ini hanya memudahkan penelusuran dan tidak mengganti ukuran citra penelitian pada §4.1.3.
+Masukan $5\times5$ berisi deret $0{,}1$ sampai $2{,}5$ dengan kenaikan $0{,}1$ menurut urutan baris. Konvolusi awal memakai kernel $3\times3$ berbobot $0{,}2$ di pusat dan $0{,}05$ pada empat tetangga langsung, dengan *stride* 1 dan *padding* nol selebar satu piksel. Di posisi tengah, jendela masukan $3\times3$ mempunyai pusat $1{,}3$ dan empat tetangga $0{,}8$, $1{,}2$, $1{,}4$, dan $1{,}8$. Karena itu, $u_{3,3}=0{,}2(1{,}3)+0{,}05(0{,}8+1{,}2+1{,}4+1{,}8)=0{,}52$. Nilai lain dihitung dengan aturan sama, sementara ukuran citra penelitian tetap mengikuti §4.1.3.
 
 #### 4.9.1.2 Normalisasi *Batch* dan Aktivasi SiLU
 
-Normalisasi *batch* pada contoh dihitung dari empat lokasi kanal tunggal, dengan rerata $\mu=0{,}50$, varians populasi $v=0{,}10365$, $\gamma=1$, $\beta=0$, dan $\varepsilon=10^{-5}$. Untuk lokasi kiri atas, $\hat u=(0{,}14-0{,}50)/\sqrt{0{,}10365+10^{-5}}=-1{,}118142$. Aktivasi SiLU kemudian memberi $B_{1,1}=\hat u/(1+e^{-\hat u})=-0{,}275461$. Rerata dan varians ini berasal dari keadaan pelatihan pada contoh; statistik tersimpan untuk inferensi penuh tidak disimulasikan. Pemisahan keduanya penting agar gradien pada §4.9.2 tidak dihitung dengan asumsi normalisasi yang berbeda.
+Normalisasi *batch* contoh menggunakan 25 nilai peta konvolusi awal, bukan hanya posisi tengah: reratanya $\mu=0{,}468$, varians populasinya $v=0{,}056056$, dan konstanta stabilisasi $\varepsilon=10^{-5}$. Dengan $\gamma=1$ dan $\beta=0$, nilai tengah terstandar ialah $\hat u_{3,3}=(0{,}52-0{,}468)/\sqrt{0{,}056056+10^{-5}}=0{,}219611$. Aktivasi $\operatorname{SiLU}(u)=u/(1+e^{-u})$ menghasilkan $B_{3,3}=0{,}121814$. Statistik ini menggambarkan normalisasi keadaan pelatihan pada contoh; statistik tersimpan untuk inferensi penuh tidak disimulasikan.
 
 #### 4.9.1.3 Blok MBConv: Ekspansi, *Depthwise*, dan SE
 
-Ekspansi $1\times1$ memakai bobot $0{,}8$ dan $1{,}2$ pada kanal masukan $B$. Pada kanal pertama, lokasi kiri atas menghasilkan $-0{,}220369$ sebelum normalisasi dan $-0{,}248895$ setelah normalisasi serta SiLU. Konvolusi *depthwise* $3\times3$ dengan *padding* satu piksel memberi nilai sebelum normalisasi $-0{,}180165$ dan nilai sesudah SiLU $D_{1,1,1}=-0{,}261757$. Rerata spasial kedua kanal $D$ adalah $s=(0{,}213604,0{,}214802)$. Dengan bobot reduksi $(0{,}4,-0{,}2)$ dan bias $0{,}1$, diperoleh $r=0{,}4s_1-0{,}2s_2+0{,}1=0{,}142481$, lalu $\operatorname{SiLU}(r)=0{,}076307$. Ekspansi SE dan sigmoid menghasilkan pengali $g=(0{,}522024,0{,}481785)$; karena itu, contoh lokasi kanal pertama setelah pembobotan ialah $T_{1,1,1}=D_{1,1,1}g_1=-0{,}136643$. Seluruh tahap menggunakan nilai sel tahap sebelumnya, bukan nilai antara yang dimasukkan ulang sebagai konstanta.
+Ekspansi $1\times1$ memakai bobot $0{,}8$ dan $1{,}2$, sehingga nilai tengah kanal pertama sebelum normalisasi ialah $0{,}8B_{3,3}=0{,}097451$. Setelah normalisasi dan SiLU, nilainya menjadi $-0{,}090165$. Masing-masing kanal kemudian mempunyai kernel *depthwise* $5\times5$ sendiri dengan *padding* dua piksel. Pada posisi tengah, seluruh 25 nilai kanal ekspansi dikalikan dengan 25 bobot kernel yang bersesuaian lalu dijumlahkan; kanal pertama menghasilkan $0{,}054301$ sebelum normalisasi dan $D_{1,3,3}=-0{,}120069$ sesudah SiLU. Nilai yang tidak dituliskan satu per satu tetap dapat ditelusuri melalui 25 sel jendela dan 25 sel kernel pada lembar kerja.
+
+SE merangkum 25 posisi tiap kanal *depthwise* menjadi $s=(0{,}214677,0{,}214563)$. Reduksi berbobot $(0{,}4,-0{,}2)$ dengan bias $0{,}1$ menghasilkan $r=0{,}142958$, kemudian $\operatorname{SiLU}(r)=0{,}076580$. Ekspansi SE dan sigmoid menghasilkan $g=(0{,}522058,0{,}481765)$; karena itu, nilai tengah kanal pertama setelah pembobotan adalah $T_{1,3,3}=D_{1,3,3}g_1=-0{,}062683$. Semua nilai tersebut merujuk ke keluaran tahap sebelumnya, bukan konstanta yang dimasukkan ulang demi mencocokkan hasil.
 
 #### 4.9.1.4 Proyeksi, Residual, dan Konvolusi Akhir
 
-Proyeksi $1\times1$ menggabungkan kanal $T$ memakai bobot $(0{,}7,-0{,}4)$. Pada posisi kiri atas, $P_{1,1}=0{,}7(-0{,}136643)-0{,}4(-0{,}093803)=-0{,}058129$. Setelah normalisasi tanpa aktivasi, cabang MBConv menjadi $Q_{1,1}=-0{,}752306$. Realisasi *stochastic depth* mempertahankan cabang dengan peluang $0{,}8$, sehingga $R_{1,1}=B_{1,1}+Q_{1,1}/0{,}8=-1{,}215844$; jalur identitas $B$ dan cabang $Q/0{,}8$ tetap dapat dibedakan. Konvolusi akhir, normalisasi, dan SiLU menghasilkan dua kanal peta fitur $A$ berukuran $2\times2$. **Tabel 4.8** merangkum titik sambung pada propagasi maju; nilai dibulatkan enam desimal, sedangkan lembar kerja mempertahankan presisi perhitungannya.
+Proyeksi $1\times1$ menggabungkan dua kanal berbobot $(0{,}7,-0{,}4)$ menjadi satu peta. Nilai tengah sebelum normalisasi ialah $P_{3,3}=-0{,}022472$, sedangkan BN proyeksi **tanpa SiLU** memberi $Q_{3,3}=-0{,}516937$. Pada contoh, cabang *stochastic depth* dipertahankan dengan peluang $0{,}8$, maka residual tengah adalah $R_{3,3}=B_{3,3}+Q_{3,3}/0{,}8=-0{,}524357$. Jalur identitas dan jalur transformasi tetap ditunjukkan secara terpisah. Konvolusi akhir, BN, dan SiLU membentuk dua kanal peta fitur $5\times5$. **Tabel 4.8** merangkum titik perhitungan pada posisi tengah, dibulatkan enam desimal.
 
-**Tabel 4.8 Jejak Nilai Contoh Propagasi Maju pada Lokasi Kiri Atas**
+**Tabel 4.8 Jejak Nilai Contoh Propagasi Maju pada Lokasi Tengah**
 
 | Tahap | Nilai |
 | --- | ---: |
-| Konvolusi awal $U_{1,1}$ | 0,140000 |
-| Normalisasi awal $\hat U_{1,1}$ | −1,118142 |
-| SiLU awal $B_{1,1}$ | −0,275461 |
-| Ekspansi kanal pertama sebelum normalisasi | −0,220369 |
-| *Depthwise* kanal pertama sebelum normalisasi | −0,180165 |
-| *Depthwise* kanal pertama setelah SiLU $D_{1,1,1}$ | −0,261757 |
-| Pengali SE kanal pertama $g_1$ | 0,522024 |
-| Hasil pembobotan $T_{1,1,1}$ | −0,136643 |
-| Proyeksi sesudah normalisasi $Q_{1,1}$ | −0,752306 |
-| Residual $R_{1,1}$ | −1,215844 |
-| Peta akhir kanal pertama $A_{1,1,1}$ | −0,227733 |
+| Konvolusi awal $U_{3,3}$ | 0,520000 |
+| Normalisasi awal $\hat U_{3,3}$ | 0,219611 |
+| SiLU awal $B_{3,3}$ | 0,121814 |
+| Ekspansi kanal pertama sebelum normalisasi | 0,097451 |
+| *Depthwise* kanal pertama sebelum normalisasi | 0,054301 |
+| *Depthwise* kanal pertama setelah SiLU $D_{1,3,3}$ | −0,120069 |
+| Pengali SE kanal pertama $g_1$ | 0,522058 |
+| Hasil pembobotan $T_{1,3,3}$ | −0,062683 |
+| Proyeksi sesudah normalisasi $Q_{3,3}$ | −0,516937 |
+| Residual $R_{3,3}$ | −0,524357 |
+| Peta akhir kanal pertama $A_{1,3,3}$ | −0,170289 |
 
 #### 4.9.1.5 Agregasi, *Dropout*, dan Kepala Klasifikasi
 
-Rerata empat lokasi pada masing-masing kanal $A$ menghasilkan $h=(0{,}258503,0{,}158502)$. Pada contoh pelatihan, *dropout* mempunyai peluang dipertahankan $0{,}6$ dan realisasi *mask* $(1,0)$, sehingga $h'=(h_1/0{,}6,0)=(0{,}430839,0)$. Dengan bobot kepala $(0{,}8,-0{,}5)$ dan bias $0{,}1$, *logit* menjadi $z=0{,}8(0{,}430839)-0{,}5(0)+0{,}1=0{,}444671$. Hubungan itu menunjukkan bahwa kanal kedua tidak menyumbang nilai atau gradien kepala pada realisasi *dropout* ini, walaupun kanal tersebut tetap terlibat dalam keadaan jaringan sebelum *dropout*. Sigmoid hanya dipakai untuk membaca probabilitas dan tidak disisipkan di depan fungsi BCE berbasis *logit*.
+Rerata 25 lokasi tiap kanal peta akhir menghasilkan $h=(0{,}208078,0{,}208077)$. Pada contoh pelatihan, *dropout* memiliki peluang dipertahankan $0{,}6$ dan realisasi *mask* $(1,0)$, sehingga $h'=(h_1/0{,}6,0)=(0{,}346797,0)$. Dengan bobot kepala $(0{,}8,-0{,}5)$ dan bias $0{,}1$, *logit* menjadi $z=0{,}8(0{,}346797)-0{,}5(0)+0{,}1=0{,}377438$. Kanal kedua tidak menyumbang nilai pada kepala untuk realisasi *mask* ini, walaupun tetap ada pada peta fitur sebelum *dropout*. Probabilitas sigmoid dihitung untuk penafsiran keluaran, bukan sebagai lapisan tambahan sebelum BCE berbasis *logit* pada implementasi penelitian.
 
 #### 4.9.1.6 Fungsi Objektif BCE
 
-Label ilustratif adalah $y=1$. Sigmoid dari *logit* pada §4.9.1.5 memberi $p=1/(1+e^{-0{,}444671})=0{,}609371$. BCE satu sampel adalah $L=-\log p=0{,}495327$; bentuk BCE berbasis *logit* yang stabil secara numerik memberikan nilai yang sama. Perhitungan ini memakai satu objektif saja, tanpa *loss* entropi domain, label semu, atau gabungan beberapa *loss*. Keluaran $z$, $p$, dan $L$ ditelusuri dari masukan dan bobot yang sama pada lembar kerja, sehingga angka tersebut merupakan contoh aritmetika, bukan capaian akurasi model penelitian.
+Label ilustratif ialah $y=1$. Sigmoid dari *logit* pada §4.9.1.5 memberi $p=1/(1+e^{-0{,}377438})=0{,}593255$. Untuk contoh kecil ini, BCE satu sampel dihitung sebagai $L=-\log p=0{,}522131$. Implementasi pelatihan sebenarnya tetap memakai BCE berbasis *logit* yang lebih stabil secara numerik; kedua bentuk menyatakan objektif yang sama pada angka contoh ini. Tidak ada *loss* domain atau label semu. Hasil ini hanya aritmetika contoh, bukan capaian model pada radiograf penelitian.
 
 ### 4.9.2 Propagasi Mundur
 
 #### 4.9.2.1 Gradien Kepala dan Agregasi
 
-Turunan BCE terhadap *logit* ialah $\delta_z=\sigma(z)-y=0{,}609371-1=-0{,}390629$. Karena $h'=(0{,}430839,0)$, gradien bobot kepala adalah $\partial L/\partial w_1=\delta_z h'_1=-0{,}168298$ dan $\partial L/\partial w_2=0$, sedangkan gradien bias ialah $-0{,}390629$. Gradien terhadap $h'$ adalah $(-0{,}312503,0{,}195314)$, tetapi *mask* yang sama memberi gradien terhadap $h$ sebesar $(-0{,}520838,0)$: komponen kedua terhenti pada *dropout*. Dari rerata empat lokasi, masing-masing lokasi kanal pertama $A$ menerima $-0{,}520838/4=-0{,}130210$. Perbedaan antara gradien sebelum dan sesudah *dropout* ini ditampilkan agar nilai nol tidak ditafsirkan sebagai seluruh cabang jaringan mempunyai gradien nol.
+Turunan BCE terhadap *logit* adalah $\delta_z=\sigma(z)-y=0{,}593255-1=-0{,}406745$. Karena $h'=(0{,}346797,0)$, gradien bobot kepala pertama $\partial L/\partial w_1=\delta_z h'_1=-0{,}141058$, gradien bobot kedua nol, dan gradien bias $-0{,}406745$. Melalui *mask dropout* yang sama, gradien terhadap $h_1$ menjadi $\delta_z(0{,}8)/0{,}6=-0{,}542327$, sedangkan gradien terhadap $h_2$ nol. Agregasi rerata membagi gradien kanal pertama ke 25 lokasi, yakni $\partial L/\partial A_{1ij}=-0{,}542327/25=-0{,}021693$ untuk setiap lokasi. Lembar kerja menghitung nilai ini dan satu langkah Adam agar jalur dari BCE ke pembaruan bobot kepala dapat ditelusuri tanpa tabel gradien seluruh jaringan.
 
 #### 4.9.2.2 Gradien MBConv dan Normalisasi
 
-Gradien dari konvolusi akhir melewati residual, proyeksi, SE, *depthwise*, ekspansi, dan konvolusi awal. Pada residual $R=B+Q/0{,}8$, turunan menuju $B$ mencakup jalur identitas $\partial L/\partial R$ dan jalur transformasi melalui $Q$, bukan salah satunya saja. Pada SE, bila $T_{cij}=D_{cij}g_c$ dan $s_c=\sum_{ij}D_{cij}/4$, turunannya mempunyai dua kontribusi: $\partial L/\partial D_{cij}=g_c(\partial L/\partial T_{cij})+(\partial L/\partial s_c)/4$. Sebagai pemeriksaan numerik untuk kanal pertama lokasi kiri atas, $0{,}522024(0{,}007991929)+0{,}00000834665/4=0{,}004174067$, sama dengan gradien yang diteruskan ke $D_{1,1,1}$. Untuk normalisasi mode pelatihan, rerata dan varians ikut diturunkan; dengan $m=4$, rumus ringkasnya adalah $\partial L/\partial x_i=\gamma[m\delta_i-\sum_j\delta_j-\hat x_i\sum_j(\delta_j\hat x_j)]/[m\sqrt{v+\varepsilon}]$. Hasil ujung-ke-ujung menghasilkan gradien kernel awal pusat $-0{,}000613077$, sehingga propagasi tidak berhenti pada kepala. Lembar kerja juga menelusuri gradien sampai piksel masukan, tetapi piksel bukan parameter yang diperbarui. Semua 125 gradien masukan/parameter pada contoh diperiksa dengan beda hingga pusat; selisih absolut terbesarnya $1{,}35\times10^{-10}$.
+Versi ringkas tidak menguraikan gradien numerik semua bobot MBConv. Namun, rancangan propagasi mundurnya tetap mengikuti aturan rantai sebagaimana §4.4: residual $R=B+Q/0{,}8$ menyalurkan gradien ke jalur identitas dan cabang proyeksi, sementara SE menyalurkan gradien langsung melalui perkalian $T_{cij}=D_{cij}g_c$ serta tidak langsung melalui pembentukan $g_c$ dari rerata 25 lokasi. Normalisasi mode pelatihan juga menurunkan ketergantungan rerata dan varians terhadap posisi lain; memperlakukan kedua statistik itu sebagai konstanta akan keliru. Pembatasan angka sampai kepala klasifikasi adalah pilihan penyajian agar pembaca memahami prinsipnya, bukan pernyataan bahwa pelatihan EfficientNet-B4 hanya memperbarui kepala. Pada pelatihan sebenarnya, seluruh parameter yang tidak dibekukan menerima gradien otomatis sesuai arsitektur yang dipakai.
 
 ### 4.9.3 Pembaruan Bobot
 
-Satu langkah Adam dihitung pada bobot pusat kernel awal $\theta_0=0{,}033333333$ dengan gradien $g_1=-0{,}000613077$. Untuk momen awal nol, $\beta_1=0{,}9$, $\beta_2=0{,}999$, $\eta=10^{-4}$, dan $\varepsilon=10^{-8}$, berlaku $m_1=(1-\beta_1)g_1$, $v_1=(1-\beta_2)g_1^2$, $\hat m_1=m_1/(1-\beta_1)$, serta $\hat v_1=v_1/(1-\beta_2)$. Substitusi ke $\theta_1=\theta_0-\eta\hat m_1/(\sqrt{\hat v_1}+\varepsilon)$ memberi $\theta_1=0{,}033433332$ ([Kingma dan Ba, 2015](https://arxiv.org/abs/1412.6980)). Lembar Adam merujuk langsung gradien pada lembar propagasi mundur, sehingga parameter tidak diperbarui di tengah penghitungan gradien lain. Nilai contoh bukan hiperparameter optimal penelitian.
+Satu langkah Adam dihitung pada bobot kepala pertama $\theta_0=0{,}8$ dengan gradien $g_1=-0{,}141058$. Untuk momen awal nol, $\beta_1=0{,}9$, $\beta_2=0{,}999$, $\eta=10^{-4}$, dan $\varepsilon=10^{-8}$, berlaku $m_1=(1-\beta_1)g_1$, $v_1=(1-\beta_2)g_1^2$, $\hat m_1=m_1/(1-\beta_1)$, serta $\hat v_1=v_1/(1-\beta_2)$. Substitusi ke $\theta_1=\theta_0-\eta\hat m_1/(\sqrt{\hat v_1}+\varepsilon)$ menghasilkan $\theta_1=0{,}800100$ ([Kingma dan Ba, 2015](https://arxiv.org/abs/1412.6980)). Nilai contoh hanya memperagakan satu pembaruan, bukan hasil pelatihan atau hiperparameter optimal penelitian.
 
 ### 4.9.4 Prediksi Label
 
-Lembar prediksi memakai $h=(0{,}258503,0{,}158502)$ dari contoh pelatihan sebagai fitur tetap, lalu menghitung **hanya kepala lokal tanpa *dropout***: $z_{\mathrm{lokal}}=0{,}8(0{,}258503)-0{,}5(0{,}158502)+0{,}1=0{,}227551$. Dengan ambang 0,5, $\sigma(z_{\mathrm{lokal}})>0{,}5$ menghasilkan label contoh 1. Perhitungan ini bukan inferensi ulang seluruh jaringan karena peta fitur tetap berasal dari normalisasi mode pelatihan; angka $0{,}227551$ tidak boleh diperlakukan sebagai *logit* inferensi penuh. Pada eksperimen sebenarnya, model harus berpindah ke mode evaluasi untuk menonaktifkan *dropout* dan *stochastic depth* acak serta memakai statistik normalisasi tersimpan sebelum setiap pengujian.
+Lembar prediksi memakai $h=(0{,}208078,0{,}208077)$ dari contoh pelatihan sebagai fitur tetap, lalu menghitung **hanya kepala lokal tanpa *dropout***: $z_{\mathrm{lokal}}=0{,}8(0{,}208078)-0{,}5(0{,}208077)+0{,}1=0{,}162424$. Sigmoid menghasilkan $0{,}540517$, sehingga ambang $0{,}5$ memberikan label contoh 1. Ini bukan inferensi ulang seluruh jaringan karena fitur tetap berasal dari normalisasi mode pelatihan; angka tersebut tidak boleh diperlakukan sebagai *logit* inferensi penuh. Pada eksperimen sebenarnya, model diatur ke mode evaluasi untuk menonaktifkan *dropout* dan *stochastic depth* acak serta memakai statistik normalisasi tersimpan.
 
 ### 4.9.5 Evaluasi
 
@@ -245,8 +247,8 @@ Dengan laki-laki sebagai kelas positif, *precision* $=3/(3+2)=0{,}600000$, *reca
 
 #### 4.9.5.4 AUC-ROC
 
-AUC-ROC dihitung dari 4 skor positif dan 6 skor negatif sebelum ambang diterapkan. Dari $4\times6=24$ pasangan positif–negatif, 21 memiliki skor positif lebih tinggi daripada skor negatif, tanpa skor seri; karena itu AUC $=21/24=0{,}875000$. Lembar pasangan memperlihatkan kontribusi setiap perbandingan, sehingga nilai tidak diturunkan dari prediksi biner. AUC melengkapi metrik pada ambang $0{,}5$, tetapi tidak menggantikan *balanced accuracy* sebagai metrik utama. Bila salah satu kelas tidak ada, AUC penelitian dinyatakan tidak terdefinisi.
+AUC-ROC dihitung dari 4 skor positif dan 6 skor negatif sebelum ambang diterapkan. Dari $4\times6=24$ pasangan positif–negatif, 21 memiliki skor positif lebih tinggi daripada skor negatif, tanpa skor seri; karena itu AUC $=21/24=0{,}875000$. Perbandingan setiap pasangan dapat ditelusuri dari daftar skor pada §4.9.5.1; nilai AUC tidak diturunkan dari prediksi biner. AUC melengkapi metrik pada ambang $0{,}5$, tetapi tidak menggantikan *balanced accuracy* sebagai metrik utama. Bila salah satu kelas tidak ada, AUC penelitian dinyatakan tidak terdefinisi.
 
 ### 4.9.6 Visualisasi Grad-CAM
 
-Contoh Grad-CAM juga memakai peta fitur tetap $A$ dari contoh pelatihan dan **kepala inferensi lokal**, bukan inferensi ulang seluruh jaringan. Untuk kelas target 1, skor lokal ialah $z_{\mathrm{lokal}}=0{,}227551$, sehingga pada empat lokasi spasial tiap kanal berlaku $\partial z_{\mathrm{lokal}}/\partial A_{1ij}=0{,}8/4=0{,}2$ dan $\partial z_{\mathrm{lokal}}/\partial A_{2ij}=-0{,}5/4=-0{,}125$. Rerata gradien per kanal memberi bobot $\alpha=(0{,}2,-0{,}125)$. Peta kombinasi sebelum ReLU ialah $\left[\begin{smallmatrix}-0{,}101457&-0{,}066194\\-0{,}049198&0{,}344400\end{smallmatrix}\right]$; sesudah ReLU dan normalisasi maksimum menjadi $\left[\begin{smallmatrix}0&0\\0&1\end{smallmatrix}\right]$. Gradien ini berasal dari skor kelas target, **bukan** dari BCE. Lokasi terang pada kisi sintetis tidak mewakili anatomi atau bukti biologis penentu jenis kelamin.
+Contoh Grad-CAM memakai peta fitur tetap $A$ dari contoh pelatihan dan **kepala inferensi lokal**, bukan inferensi ulang seluruh jaringan. Untuk kelas target 1, skor lokal adalah $z_{\mathrm{lokal}}=0{,}162424$; pada 25 posisi setiap kanal, gradien skor terhadap peta fitur masing-masing adalah $0{,}8/25=0{,}032$ dan $-0{,}5/25=-0{,}020$. Setelah kombinasi berbobot, ReLU, dan normalisasi maksimum $0{,}078550$, posisi tengah mempunyai peta mentah $-0{,}010699$ sehingga tampil sebagai nol. Nilai maksimum pada kisi menjadi satu setelah normalisasi. Gradien ini berasal dari skor kelas target, **bukan** dari BCE. Posisi terang pada kisi sintetis tidak mewakili anatomi atau bukti biologis penentu jenis kelamin.

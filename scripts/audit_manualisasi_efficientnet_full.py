@@ -60,12 +60,15 @@ def audit(path: Path) -> dict:
     missing = set(formulas_by_address) - checked
     if missing:
         raise AssertionError(f"Missing recalculated formulas: {sorted(missing)[:10]}")
-    if any(cached["Check"][f"E{row}"].value != "OK" for row in range(5, 38)):
+    check_rows = [row for row in range(5, cached["Check"].max_row + 1)
+                  if cached["Check"][f"A{row}"].value is not None]
+    if not check_rows or any(cached["Check"][f"E{row}"].value != "OK"
+                             for row in check_rows):
         raise AssertionError("One or more cross-check rows did not pass")
     return {"status": "PASS", "workbook": str(path),
             "formula_cells_checked": len(checked),
             "maximum_absolute_cache_difference": greatest_error,
-            "crosscheck_rows": 33}
+            "crosscheck_rows": len(check_rows)}
 
 
 if __name__ == "__main__":
