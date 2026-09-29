@@ -167,7 +167,7 @@ Sesudah bagian uji ditetapkan tetapi sebelum prediksi dilihat, dari masing-masin
 
 ## 4.9 Manualisasi
 
-Manualisasi menggunakan contoh sintetis yang sengaja kecil agar aliran perhitungan dapat diikuti tanpa menyalin seluruh arsitektur EfficientNet-B4 ke lembar kerja. Masukan contoh berupa satu kanal $5\times5$; satu blok MBConv ilustratif memuat ekspansi menjadi dua kanal, konvolusi *depthwise* berkernel $5\times5$, SE, proyeksi, dan residual. Jumlah kanal, ukuran, serta *stride* contoh disederhanakan dan tidak diklaim sama dengan setiap tahap B4. Sesudah itu, dua kanal fitur diproses oleh agregasi, *dropout*, kepala satu *logit*, dan BCE. Lembar kerja menampilkan nama setiap lapisan, rumus, hasil contoh, serta tautan ke sel rumusnya. Propagasi mundur numerik sengaja dibatasi pada kepala klasifikasi, agregasi, dan satu langkah Adam; mekanisme gradien bagian awal dijelaskan secara konseptual pada §4.4. Contoh ini bukan radiograf penelitian, bobot pralatih, maupun skor E1–E4, dan tidak menyatakan bahwa semua blok EfficientNet-B4 dihitung numerik.
+Manualisasi menggunakan contoh sintetis yang sengaja kecil agar aliran perhitungan dapat diikuti tanpa menyalin seluruh arsitektur EfficientNet-B4 ke lembar kerja. Masukan contoh berupa satu kanal $5\times5$; satu blok MBConv ilustratif memuat ekspansi menjadi dua kanal, konvolusi *depthwise* berkernel $5\times5$, SE, proyeksi, dan residual. Jumlah kanal, ukuran, serta *stride* contoh disederhanakan dan tidak diklaim sama dengan setiap tahap B4. Semua bobot, *mask*, dan label pada contoh ditetapkan untuk ilustrasi, bukan diambil dari model yang telah dilatih. Sesudah itu, dua kanal fitur diproses oleh agregasi, *dropout*, kepala satu *logit*, dan BCE. Lembar kerja menampilkan nama setiap lapisan, rumus, hasil contoh, serta tautan ke sel rumusnya. Propagasi mundur numerik sengaja dibatasi pada kepala klasifikasi, agregasi, dan satu langkah Adam; mekanisme gradien bagian awal dijelaskan secara konseptual pada §4.4. Contoh ini bukan radiograf penelitian, bobot pralatih, maupun skor E1–E4, dan tidak menyatakan bahwa semua blok EfficientNet-B4 dihitung numerik.
 
 ### 4.9.1 Propagasi Maju
 
@@ -181,15 +181,26 @@ Normalisasi *batch* contoh menggunakan 25 nilai peta konvolusi awal, bukan hanya
 
 #### 4.9.1.3 Blok MBConv: Ekspansi, *Depthwise*, dan SE
 
-Ekspansi $1\times1$ memakai bobot $0{,}8$ dan $1{,}2$, sehingga nilai tengah kanal pertama sebelum normalisasi ialah $0{,}8B_{3,3}=0{,}097451$. Setelah normalisasi dan SiLU, nilainya menjadi $-0{,}090165$. Masing-masing kanal kemudian mempunyai kernel *depthwise* $5\times5$ sendiri dengan *padding* dua piksel. Pada posisi tengah, seluruh 25 nilai kanal ekspansi dikalikan dengan 25 bobot kernel yang bersesuaian lalu dijumlahkan; kanal pertama menghasilkan $0{,}054301$ sebelum normalisasi dan $D_{1,3,3}=-0{,}120069$ sesudah SiLU. Nilai yang tidak dituliskan satu per satu tetap dapat ditelusuri melalui 25 sel jendela dan 25 sel kernel pada lembar kerja.
+Ekspansi $1\times1$ memakai bobot $0{,}8$ dan $1{,}2$, sehingga nilai tengah kanal pertama sebelum normalisasi ialah $0{,}8B_{3,3}=0{,}097451$. Setelah normalisasi dan SiLU, nilainya menjadi $-0{,}090165$. Masing-masing kanal kemudian mempunyai kernel *depthwise* $5\times5$ sendiri dengan *padding* dua piksel. Untuk posisi tengah kanal pertama, seluruh 25 nilai kanal ekspansi dikalikan dengan 25 bobot kernel yang bersesuaian dan dijumlahkan. Sebagai contoh, baris tengah peta ekspansi bernilai $(-0{,}23696,-0{,}15896,-0{,}09017,0{,}01134,-0{,}09017)$ dan baris kernel yang sesuai bernilai $(0{,}02,0{,}05,0{,}40,0{,}05,0{,}02)$. Jumlah lima hasil kali pada baris ini adalah sekitar $-0{,}049989$; kontribusi kelima baris ditunjukkan pada **Tabel 4.8**. Penjumlahan seluruhnya memberi $0{,}054301$ sebelum normalisasi dan $D_{1,3,3}=-0{,}120069$ sesudah BN dan SiLU. Pembulatan pada tabel hanya untuk tampilan; rumus lembar kerja memakai nilai sel berpresisi lebih tinggi.
+
+**Tabel 4.8 Kontribusi Setiap Baris pada Konvolusi *Depthwise* 5 × 5 di Posisi Tengah Kanal Pertama**
+
+| Baris jendela dan kernel | Jumlah hasil kali pada baris |
+| --- | ---: |
+| 1 | −0,010776 |
+| 2 | −0,028457 |
+| 3 | −0,049989 |
+| 4 | 0,087425 |
+| 5 | 0,056098 |
+| Total sebelum BN | 0,054301 |
 
 SE merangkum 25 posisi tiap kanal *depthwise* menjadi $s=(0{,}214677,0{,}214563)$. Reduksi berbobot $(0{,}4,-0{,}2)$ dengan bias $0{,}1$ menghasilkan $r=0{,}142958$, kemudian $\operatorname{SiLU}(r)=0{,}076580$. Ekspansi SE dan sigmoid menghasilkan $g=(0{,}522058,0{,}481765)$; karena itu, nilai tengah kanal pertama setelah pembobotan adalah $T_{1,3,3}=D_{1,3,3}g_1=-0{,}062683$. Semua nilai tersebut merujuk ke keluaran tahap sebelumnya, bukan konstanta yang dimasukkan ulang demi mencocokkan hasil.
 
 #### 4.9.1.4 Proyeksi, Residual, dan Konvolusi Akhir
 
-Proyeksi $1\times1$ menggabungkan dua kanal berbobot $(0{,}7,-0{,}4)$ menjadi satu peta. Nilai tengah sebelum normalisasi ialah $P_{3,3}=-0{,}022472$, sedangkan BN proyeksi **tanpa SiLU** memberi $Q_{3,3}=-0{,}516937$. Pada contoh, cabang *stochastic depth* dipertahankan dengan peluang $0{,}8$, maka residual tengah adalah $R_{3,3}=B_{3,3}+Q_{3,3}/0{,}8=-0{,}524357$. Jalur identitas dan jalur transformasi tetap ditunjukkan secara terpisah. Konvolusi akhir, BN, dan SiLU membentuk dua kanal peta fitur $5\times5$. **Tabel 4.8** merangkum titik perhitungan pada posisi tengah, dibulatkan enam desimal.
+Proyeksi $1\times1$ menggabungkan dua kanal berbobot $(0{,}7,-0{,}4)$ menjadi satu peta. Nilai tengah sebelum normalisasi ialah $P_{3,3}=-0{,}022472$, sedangkan BN proyeksi **tanpa SiLU** memberi $Q_{3,3}=-0{,}516937$. Pada contoh, cabang *stochastic depth* dipertahankan dengan peluang $0{,}8$, maka residual tengah adalah $R_{3,3}=B_{3,3}+Q_{3,3}/0{,}8=-0{,}524357$. Jalur identitas dan jalur transformasi tetap ditunjukkan secara terpisah. Konvolusi akhir, BN, dan SiLU membentuk dua kanal peta fitur $5\times5$. **Tabel 4.9** merangkum titik perhitungan pada posisi tengah, dibulatkan enam desimal.
 
-**Tabel 4.8 Jejak Nilai Contoh Propagasi Maju pada Lokasi Tengah**
+**Tabel 4.9 Jejak Nilai Contoh Propagasi Maju pada Lokasi Tengah**
 
 | Tahap | Nilai |
 | --- | ---: |
