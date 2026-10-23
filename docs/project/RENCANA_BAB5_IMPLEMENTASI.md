@@ -2,6 +2,8 @@
 
 Tanggal: 23 Oktober 2026. Acuan naskah adalah `Skripsi_FatoniMurfidSyaafii_235150207111014_P1.pdf`, SHA-256 `6cc7a5ee0804f6aa77b023c9ae0a6b5a19336ad301dfe5557a95e968987a08ce`. Dokumen ini merupakan rencana kerja internal untuk menyusun Bab V berdasarkan implementasi yang akan dibuat. Nama berkas, jalur proyek, dan status pekerjaan di sini tidak otomatis dimasukkan ke narasi skripsi.
 
+Pembaruan pelaksanaan: tahap A–B telah dibuat dan diperiksa menggunakan CPU pada 23 Oktober 2026. Bukti, batas pemeriksaan, dan tahap berikutnya dirangkum pada [Progres Tahap A–B](PROGRES_BAB5_TAHAP_A_B_20261023.md). Struktur dan urutan di bawah tetap menjadi rencana untuk komponen lanjutan.
+
 ## 1. Arah Bab V
 
 Bab V berjudul **Implementasi**. Bab IV telah menjelaskan rancangan; Bab V menunjukkan penerapan rancangan tersebut dalam program, konfigurasi yang benar-benar dipakai, serta pemeriksaan bahwa program menjalankan prosedur penelitian. Skor pengujian E1–E4, kurva hasil eksperimen, analisis perubahan performa, dan interpretasi peta Grad-CAM menjadi pembahasan Bab VI.
@@ -130,7 +132,7 @@ Bukti yang diperlukan: cuplikan skrip utama dan daftar pemeriksaan implementasi.
 
 ## 4. Struktur folder implementasi
 
-Kerangka berikut adalah target susunan saat coding dimulai. Saat rencana ini dibuat, yang disiapkan baru README, contoh YAML, dan aturan pengabaian keluaran.
+Kerangka berikut menunjukkan susunan implementasi. Pada tahap perencanaan awal baru tersedia README, contoh YAML, dan aturan pengabaian keluaran; pembaruan tahap A–B telah menambahkan validator, pemuat data, transformasi, model, langkah pelatihan, checkpoint, dan CLI. Modul lanjutan pada struktur ini dibuat mengikuti urutan pekerjaan.
 
 ```text
 implementation/
@@ -169,7 +171,7 @@ CLI yang direncanakan menggunakan satu titik masuk dengan tahap `validate`, `pre
 
 ## 5. Penggunaan YAML
 
-Contoh konfigurasi ada pada [`implementation/configs/experiment_draft.yaml`](../../implementation/configs/experiment_draft.yaml). Nilai yang telah diputuskan disimpan bersama nilai awal dari Bab IV dan daftar keputusan yang masih terbuka. `planning_only: true` serta `execution_enabled: false` menandai bahwa konfigurasi ini masih bahan perencanaan; kedua penanda belum merupakan pengaman program sampai validator dibuat.
+Contoh konfigurasi ada pada [`implementation/configs/experiment_draft.yaml`](../../implementation/configs/experiment_draft.yaml). Nilai yang telah diputuskan disimpan bersama nilai awal dari Bab IV dan daftar keputusan yang masih terbuka. `planning_only: true` serta `execution_enabled: false` menandai konfigurasi rancangan. Validator yang telah dibuat menerima konfigurasi ini untuk audit, memerlukan nilai operasional konkret untuk preflight, dan menolak tahap eksperimen sebelum konfigurasi dibekukan.
 
 Sebelum percobaan pembanding, buat `experiment_frozen.yaml` dari hasil uji teknis dan penetapan semua keputusan terbuka. Validator harus menolak tahap eksperimen bila nilai wajib masih kosong, ada sumber yang tidak sah, label terbalik, hash berbeda, atau konfigurasi masih berstatus perencanaan. Perubahan melalui CLI dibatasi pada identitas sumber, kandidat, dan *seed* yang sudah terdaftar; parameter yang memengaruhi metode tidak ditimpa diam-diam.
 

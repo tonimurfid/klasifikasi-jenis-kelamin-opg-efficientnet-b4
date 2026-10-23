@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skripsi-opg"
+version = "0.1.0"
+description = "Reproducible adult OPG EfficientNet-B4 research implementation"
+requires-python = ">=3.11"
+dependencies = ["PyYAML>=6.0,<7"]
+
+[project.optional-dependencies]
+ml = ["torch==2.5.1", "torchvision==0.20.1", "numpy>=2,<3", "Pillow>=10,<13"]
+
+[project.scripts]
+opg = "opg.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

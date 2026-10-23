@@ -1,0 +1,8 @@
+# CPU verification environment; install from the repository root.
+# pip install --extra-index-url https://download.pytorch.org/whl/cpu -r implementation/requirements-cpu-verified.txt
+# Then: pip install -e implementation
+torch==2.5.1+cpu
+torchvision==0.20.1+cpu
+numpy==2.5.2
+Pillow==12.3.0
+PyYAML==6.0.3

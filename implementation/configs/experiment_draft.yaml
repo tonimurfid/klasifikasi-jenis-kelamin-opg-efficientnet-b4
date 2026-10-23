@@ -1,4 +1,5 @@
-# Rencana konfigurasi; belum ada program eksperimen yang menjalankannya.
+# Konfigurasi rancangan; dapat diaudit melalui CLI validate.
+# Gunakan preflight.yaml untuk uji teknis; eksperimen penuh belum dibuka.
 # Jalur relatif di bawah diselesaikan terhadap akar repo skripsi.
 schema_version: 1
 planning_only: true
