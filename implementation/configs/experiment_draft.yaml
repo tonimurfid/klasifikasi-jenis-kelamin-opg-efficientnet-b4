@@ -1,0 +1,174 @@
+# Rencana konfigurasi; belum ada program eksperimen yang menjalankannya.
+# Jalur relatif di bawah diselesaikan terhadap akar repo skripsi.
+schema_version: 1
+planning_only: true
+execution_enabled: false
+
+reference:
+  proposal_pdf: Skripsi_FatoniMurfidSyaafii_235150207111014_P1.pdf
+  proposal_sha256: 6cc7a5ee0804f6aa77b023c9ae0a6b5a19336ad301dfe5557a95e968987a08ce
+
+paths:
+  base: repository_root
+  dataset_root: dataset_filtered_final
+  inclusion_manifest: dataset_filtered_final/freeze_manifest.csv
+  split_manifest: docs/project/assets/adult_split_20260929/split_manifest.csv
+  split_summary: docs/project/assets/adult_split_20260929/split_summary.json
+  gradcam_examples: docs/project/assets/adult_split_20260929/gradcam_examples.csv
+  output_root: implementation/outputs
+
+data:
+  minimum_age_years: 18.0
+  expected_images: 1573
+  expected_groups: 1505
+  sources: [fkg_ub, iium]
+  image_location: source_subfolders
+  class_balancing: none
+  label_encoding: {female: 0, male: 1}
+  positive_label: male
+  group_column: split_group_id
+  inclusion_sha256: d0cdadf3f8ff3c9d316f362a3048f81fc0ae44ee3b6d3b43dc401c1da9796ad3
+  split_sha256: a18862b353691d9353cda5e1f47117076045fba4e5937b783a7889362c5825f0
+  gradcam_examples_sha256: 3a9fb73859187e5558fcf7b4998c6c33d3b046ee50991ed8843398372d98ee60
+  expected_counts:
+    fkg_ub:
+      train: {female: 137, male: 82}
+      val: {female: 29, male: 18}
+      test: {female: 29, male: 18}
+    iium:
+      train: {female: 562, male: 320}
+      val: {female: 120, male: 69}
+      test: {female: 120, male: 69}
+
+reproducibility:
+  split_seed: 20260929
+  reuse_existing_split: true
+  search_seed: 8128
+  final_seeds: [1103, 2207, 3301]
+  pythonhashseed_from_run_seed: true
+  cublas_workspace_config: ":4096:8"
+  deterministic_algorithms: true
+  cudnn_benchmark: false
+  dataloader_worker_seeding: true
+
+model:
+  architecture: efficientnet_b4
+  pretrained_dataset: ImageNet
+  weights_id: null                    # Verifikasi dan isi sebelum pembekuan.
+  output_logits: 1
+  finetune_backbone: true
+  dropout_probability: 0.4            # Nilai awal sesuai rancangan kepala B4.
+
+preprocessing:
+  output_size: [380, 380]
+  grayscale_to_channels: 3
+  padding: {placement: symmetric, target: square, fill_value: null}
+  resize_interpolation: null
+  normalization:
+    source: verified_pretrained_weights
+    mean: null
+    std: null
+  augmentation:
+    apply_to: train
+    operation_order: null
+    rotation_degrees: null
+    translation_fraction: null
+    brightness_range: null
+    contrast_range: null
+    probabilities: null
+
+runtime:
+  expected_gpu: NVIDIA L40
+  device: cuda
+  num_workers: null
+  mixed_precision: null
+  software_versions: null
+
+training:
+  # Nilai numerik berikut masih awal, dikonfirmasi melalui tahap preflight.
+  batch_size: 16
+  preflight_batch_candidates: [8, 16, 32]
+  max_epochs: 25
+  optimizer:
+    name: Adam
+    betas: [0.9, 0.999]
+    epsilon: 1.0e-8
+  objective:
+    name: BCEWithLogitsLoss
+    reduction: mean
+    class_weights: null
+    pos_weight: null
+  baseline:
+    learning_rate: 0.0001
+    weight_decay: 0.0
+  checkpoint:
+    primary_metric: val_balanced_accuracy
+    primary_mode: max
+    tie_breakers: [val_bce_ascending, epoch_ascending]
+  early_stopping:
+    monitor: val_balanced_accuracy
+    mode: max
+    patience: 5
+    min_delta: 0.0
+    reset_patience_on_bce_tie_break: false
+  failed_run_policy:
+    max_infrastructure_retries: 1
+    retry_from: start
+    preserve_config_and_seed: true
+    record_failure_reason: true
+  identical_baseline_and_selected: reuse_run_with_explicit_alias
+
+search:
+  strategy: ordered_grid
+  selection_split: source_val
+  select_separately_per_source: true
+  candidate_tie_breakers: [val_bce_ascending, candidate_order_ascending]
+  # Usulan urutan yang akan dikunci sebelum pencarian pertama.
+  candidates:
+    - {id: C01, learning_rate: 0.0001, weight_decay: 0.0}
+    - {id: C02, learning_rate: 0.00003, weight_decay: 0.0}
+    - {id: C03, learning_rate: 0.0001, weight_decay: 0.0001}
+    - {id: C04, learning_rate: 0.00003, weight_decay: 0.0001}
+
+evaluation:
+  threshold: 0.5
+  primary_metric: balanced_accuracy
+  supplementary_metrics:
+    [accuracy, precision, sensitivity, specificity, f1, auc_roc, tp, fp, fn, tn]
+  undefined_metric: NA
+  include_undefined_reason: true
+  auc_input: probability_before_threshold
+  comparisons: descriptive
+  seed_summary: {mean: true, std_ddof: 1, report_valid_seed_count: true}
+  development_complete_for_both_sources_before_test_predictions: true
+  scenarios:
+    E1: {model_source: fkg_ub, test_source: fkg_ub}
+    E2: {model_source: fkg_ub, test_source: iium}
+    E3: {model_source: iium, test_source: iium}
+    E4: {model_source: iium, test_source: fkg_ub}
+
+gradcam:
+  expected_unique_images: 8
+  training_seed: 1103
+  target_class: ground_truth
+  positive_class_score: z
+  negative_class_score: negative_z
+  target_layer: null
+  use_model_eval_mode: true
+  enable_gradients_for_class_score: true
+  optimizer_step: false
+  map_interpolation: null
+  normalization: null
+  colormap: null
+  overlay_alpha: null
+
+pending_before_experiments:
+  - verify_weights_id_and_software_versions
+  - finalize_padding_interpolation_and_normalization
+  - finalize_augmentation_order_ranges_and_probabilities
+  - finalize_batch_size_workers_and_precision_from_training_preflight
+  - freeze_epoch_patience_baseline_and_adam_settings
+  - freeze_search_candidate_order_and_failure_policy
+  - verify_checkpoint_serialization_and_reload
+  - verify_gradcam_layer_and_display_settings
+  - create_frozen_config_and_effective_run_config_validation

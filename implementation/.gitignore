@@ -1,0 +1,15 @@
+# Hasil eksperimen lokal, termasuk checkpoint, prediksi, dan citra.
+outputs/
+
+# Lingkungan dan cache lokal.
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Konfigurasi mesin/kredensial lokal tidak masuk Git.
+configs/local.yaml
+.env
+.env.*
