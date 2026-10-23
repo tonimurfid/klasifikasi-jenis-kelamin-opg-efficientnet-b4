@@ -1,0 +1,15 @@
+# Edit hardware settings here, then run `opg freeze` on your experiment server.
+# This file itself stays a draft; freeze creates a separate resolved YAML.
+extends: preflight.yaml
+runtime:
+  device: cuda
+  num_workers: 4
+  mixed_precision: false
+training:
+  batch_size: 16
+gradcam:
+  target_layer: features.8
+  map_interpolation: bilinear
+  normalization: per_image_max
+  colormap: jet
+  overlay_alpha: 0.4

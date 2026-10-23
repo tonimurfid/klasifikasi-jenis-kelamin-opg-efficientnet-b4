@@ -11,5 +11,6 @@ __pycache__/
 
 # Konfigurasi mesin/kredensial lokal tidak masuk Git.
 configs/local.yaml
+configs/server.yaml
 .env
 .env.*

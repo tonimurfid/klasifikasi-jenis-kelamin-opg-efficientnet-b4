@@ -328,6 +328,8 @@ def load_config(path: str | Path, repo_root: str | Path | None = None,
     for candidate in candidates:
         _shape(candidate, dict.fromkeys(("id", "learning_rate", "weight_decay")), "search.candidates")
         _text(candidate["id"], "search.candidates.id")
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", candidate["id"]):
+            raise ConfigError("search.candidates.id must be safe letters/digits/underscore/hyphen")
         _number(candidate["learning_rate"], "search.candidates.learning_rate", 1e-30)
         _number(candidate["weight_decay"], "search.candidates.weight_decay", 0)
         pair = candidate["learning_rate"], candidate["weight_decay"]
@@ -378,6 +380,14 @@ def _operational(config: dict) -> None:
     weights = _get(config, "model.weights_id")
     if weights is not None and weights != "EfficientNet_B4_Weights.IMAGENET1K_V1":
         raise ConfigError("model.weights_id must be EfficientNet_B4_Weights.IMAGENET1K_V1")
+    for key, allowed in (("gradcam.normalization", {"per_image_max", "per_image_minmax"}),
+                         ("gradcam.colormap", {"jet", "red"})):
+        value = _get(config, key)
+        if value is not None and value not in allowed:
+            raise ConfigError(f"{key}: unsupported value {value!r}")
+    interpolation = _get(config, "gradcam.map_interpolation")
+    if interpolation is not None and interpolation != "bilinear":
+        raise ConfigError("Grad-CAM map interpolation must be bilinear")
     for key in ("preprocessing.resize_interpolation", "gradcam.map_interpolation"):
         value = _get(config, key)
         if value is not None and value not in ("nearest", "bilinear", "bicubic"):

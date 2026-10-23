@@ -100,6 +100,23 @@ class MLComponentsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Normalization differs"):
             build_model(config, pretrained=False)
 
+    def test_half_precision_probability_preserves_threshold_side(self):
+        from opg.model import binary_probabilities
+        probabilities = binary_probabilities(torch.tensor([-0.0002, 0.0, 0.0002], dtype=torch.float16))
+        self.assertEqual(probabilities.dtype, torch.float32)
+        self.assertLess(probabilities[0].item(), 0.5)
+        self.assertEqual(probabilities[1].item(), 0.5)
+        self.assertGreater(probabilities[2].item(), 0.5)
+
+    def test_gradcam_on_actual_b4_spatial_head(self):
+        from opg.gradcam import gradcam_maps
+        from opg.model import build_model
+        model = build_model(self.config, pretrained=False).eval()
+        maps = gradcam_maps(model, torch.rand(1, 3, 380, 380), torch.tensor([1]), "features.8")
+        self.assertEqual(tuple(maps.shape), (1, 380, 380))
+        self.assertTrue(torch.isfinite(maps).all())
+        self.assertTrue(((maps >= 0) & (maps <= 1)).all())
+
     def test_training_step_updates_backbone_and_head(self):
         from opg.engine import make_optimizer, train_step
         torch.manual_seed(1)

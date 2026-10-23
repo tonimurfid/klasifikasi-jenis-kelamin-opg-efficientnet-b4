@@ -1,4 +1,4 @@
-"""Read-only validation and bounded train-only preflight commands."""
+"""Explicit commands for validation, preflight and the frozen research pipeline."""
 
 from __future__ import annotations
 
@@ -22,6 +22,7 @@ import yaml
 
 from .config import ConfigError, config_digest, load_config, resolve_path
 from .manifests import audit_manifests
+from .artifacts import source_digest
 
 
 def public_config(config):
@@ -31,10 +32,7 @@ def public_config(config):
 def environment_report():
     report = {"python": platform.python_version(), "platform": platform.platform()}
     source_root = Path(__file__).resolve().parent
-    source_digest = hashlib.sha256()
-    for source in sorted(source_root.glob("*.py")):
-        source_digest.update(source.name.encode() + b"\x00" + source.read_bytes() + b"\x00")
-    report["implementation_source_sha256"] = source_digest.hexdigest()
+    report["implementation_source_sha256"] = source_digest()
     for name in ["torch", "torchvision", "numpy", "Pillow", "PyYAML"]:
         try:
             report[name] = importlib.metadata.version(name)
@@ -85,8 +83,6 @@ def run_preflight(config, args, argv):
         from .model import binary_logits, build_model, model_summary, resolve_weights
         from .reproducibility import configure_run
 
-        if config["runtime"]["mixed_precision"] is not False:
-            raise ConfigError("Initial preflight implements float32; mixed_precision must be false")
         if args.device == "cuda" and not torch.cuda.is_available():
             raise ConfigError("CUDA is unavailable on this machine; run GPU preflight on the L40 server")
         torch.set_num_threads(args.threads)
@@ -110,7 +106,15 @@ def run_preflight(config, args, argv):
         head_before = model.classifier[1].weight.detach().clone()
         if args.device == "cuda":
             torch.cuda.reset_peak_memory_stats()
-        report["training_step"] = train_step(model, batch, optimizer, args.device)
+        if config["runtime"]["mixed_precision"]:
+            from .engine import train_epoch
+            if args.device != "cuda":
+                raise ConfigError("Mixed precision preflight requires CUDA")
+            scaler = torch.amp.GradScaler("cuda", enabled=True)
+            loss = train_epoch(model, [batch], optimizer, args.device, scaler)
+            report["training_step"] = {"loss": loss, "batch_size": len(batch["label"]), "mixed_precision": True}
+        else:
+            report["training_step"] = train_step(model, batch, optimizer, args.device)
         if torch.equal(head_before, model.classifier[1].weight):
             raise ValueError("Optimizer did not change the classification weights")
         report["head_parameters_updated"] = True
@@ -155,7 +159,7 @@ def run_preflight(config, args, argv):
 
 def main(argv=None):
     default = Path(__file__).resolve().parents[2] / "configs/experiment_draft.yaml"
-    parser = argparse.ArgumentParser(description="Frozen adult OPG validation and train-only preflight")
+    parser = argparse.ArgumentParser(description="Frozen adult OPG experiment pipeline")
     subparsers = parser.add_subparsers(dest="command", required=True)
     validate = subparsers.add_parser("validate", help="Audit YAML, manifests, metadata, and image paths")
     validate.add_argument("--config", type=Path, default=default)
@@ -168,17 +172,58 @@ def main(argv=None):
     preflight.add_argument("--threads", type=int, default=2)
     preflight.add_argument("--random-init", action="store_true", help="Offline diagnostic; does not validate pretrained loading")
     preflight.add_argument("--check-checkpoint", action="store_true")
+    frozen_default = default.with_name("experiment_frozen.yaml")
+    freeze = subparsers.add_parser("freeze", help="Freeze reviewed server settings and actual software versions")
+    freeze.add_argument("--config", type=Path, default=default.with_name("server.example.yaml"))
+    freeze.add_argument("--output", type=Path, default=frozen_default)
+    for name in ["search", "train-final"]:
+        command = subparsers.add_parser(name)
+        command.add_argument("--config", type=Path, default=frozen_default)
+        command.add_argument("--source", choices=["both", "fkg_ub", "iium"], default="both")
+    for name in ["evaluate", "aggregate", "gradcam"]:
+        command = subparsers.add_parser(name)
+        command.add_argument("--config", type=Path, default=frozen_default)
+        if name == "aggregate":
+            command.add_argument("--evaluation", type=Path, help="Specific results.json; defaults to latest completed evaluation")
+    fit = subparsers.add_parser("_fit", help="Internal isolated-run worker, launched by search/train-final")
+    fit.add_argument("--config", type=Path, required=True)
+    fit.add_argument("--source", choices=["fkg_ub", "iium"], required=True)
+    fit.add_argument("--kind", choices=["search", "final"], required=True)
+    fit.add_argument("--configuration", required=True)
+    fit.add_argument("--seed", type=int, required=True)
     argv = list(sys.argv[1:] if argv is None else argv)
     args = parser.parse_args(argv)
     try:
-        config = load_config(args.config, stage=args.command)
+        stage = "preflight" if args.command == "freeze" else "experiment" if args.command == "_fit" else args.command
+        config = load_config(args.config, stage=stage)
         if args.command == "validate":
             report = audit_manifests(config, verify_images=args.verify_images)
             print(json.dumps(report, indent=2, allow_nan=False))
             return 0
-        if args.batch_size < 1 or args.threads < 1:
-            raise ConfigError("Diagnostic batch size and CPU threads must be positive")
-        return run_preflight(config, args, argv)
-    except (ConfigError, ValueError, OSError, ImportError) as error:
+        if args.command == "preflight":
+            if args.batch_size < 1 or args.threads < 1:
+                raise ConfigError("Diagnostic batch size and CPU threads must be positive")
+            return run_preflight(config, args, argv)
+        if args.command == "freeze":
+            from .study import freeze_configuration
+            result = freeze_configuration(config, args.output)
+        elif args.command in {"search", "train-final"}:
+            from .experiments import run_final, run_search
+            function = run_search if args.command == "search" else run_final
+            result = function(config, args.config, args.source)
+        elif args.command == "_fit":
+            ensure_launch_environment(args.seed, argv)
+            from .experiments import fit_run
+            result = fit_run(config, args.source, args.kind, args.configuration, args.seed)
+        else:
+            if args.command in {"evaluate", "gradcam"}:
+                ensure_launch_environment(config["reproducibility"]["final_seeds"][0], argv)
+            from .inference import run_aggregation, run_evaluation, run_visualizations
+            result = (run_evaluation(config) if args.command == "evaluate" else
+                      run_visualizations(config) if args.command == "gradcam" else
+                      run_aggregation(config, args.evaluation))
+        print(json.dumps(result, indent=2, allow_nan=False))
+        return 0
+    except (ConfigError, ValueError, OSError, ImportError, RuntimeError) as error:
         print(f"opg: {error}", file=sys.stderr)
         return 2

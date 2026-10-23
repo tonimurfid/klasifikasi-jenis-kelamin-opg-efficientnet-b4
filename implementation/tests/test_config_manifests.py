@@ -206,7 +206,7 @@ class ConfigTests(unittest.TestCase):
             self.load("experiment")
         config["pending_before_experiments"] = []
         config["gradcam"].update(target_layer="features.8", map_interpolation="bilinear",
-                                  normalization="minmax", colormap="jet", overlay_alpha=0.5)
+                                  normalization="per_image_minmax", colormap="jet", overlay_alpha=0.5)
         self.write(config)
         with self.assertRaisesRegex(ConfigError, "software_versions"):
             self.load("experiment")

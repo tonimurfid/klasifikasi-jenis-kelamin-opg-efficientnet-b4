@@ -2,13 +2,13 @@
 
 Folder ini disediakan untuk kode eksperimen skripsi klasifikasi jenis kelamin dari radiograf panoramik gigi dewasa menggunakan EfficientNet-B4.
 
-Status saat ini: **tahap A–B telah diimplementasikan**: validasi konfigurasi dan manifest, pemuat data, transformasi, seed, EfficientNet-B4 biner, serta satu langkah propagasi maju/mundur dan Adam. Tersedia CLI `validate` dan `preflight`. Rencana lengkap tersedia pada [Rencana Bab V](../docs/project/RENCANA_BAB5_IMPLEMENTASI.md).
+Status saat ini: **kode pipeline telah disiapkan** dari validasi dan pelatihan sampai tuning, evaluasi E1–E4, agregasi antar-seed, serta Grad-CAM. Pengaturan server ditinjau dan dibekukan ketika penelitian akan dijalankan. Panduan lengkap tersedia pada [RUNBOOK_GPU.md](RUNBOOK_GPU.md); struktur Bab V mengacu pada [rencana penulisan](../docs/project/RENCANA_BAB5_IMPLEMENTASI.md).
 
 ## Susunan yang dipakai
 
-- `configs/`: [experiment_draft.yaml](configs/experiment_draft.yaml) berisi rancangan; [preflight.yaml](configs/preflight.yaml) mewarisi rancangan dan melengkapi setelan untuk uji teknis.
-- `src/opg/`: validator, audit manifest, Dataset/DataLoader, transformasi, model, seed, langkah pelatihan, checkpoint, dan CLI.
-- `tests/`: pemeriksaan konfigurasi, integritas pembagian, transformasi, model, gradien, dan checkpoint/RNG.
+- `configs/`: YAML rancangan, preflight, dan [contoh pengaturan server](configs/server.example.yaml).
+- `src/opg/`: validator, audit manifest, Dataset/DataLoader, transformasi, model, seed, trainer, pencarian, registry, evaluator, agregasi, Grad-CAM, dan CLI.
+- `tests/`: pemeriksaan komponen serta alur sintetis lengkap dengan checkpoint, 24 slot evaluasi, dan 32 slot visualisasi.
 - `outputs/`: keluaran lokal percobaan, checkpoint, prediksi, dan visualisasi; diabaikan Git.
 
 Dataset dibaca dari `../dataset_filtered_final/` dengan jalur yang diselesaikan terhadap akar repo. Pembagian dibaca dari manifest yang sudah dibekukan pada `docs/project/assets/adult_split_20260929/`. Semua kode eksperimen baru ditaruh di folder ini; utilitas arsip/dokumen yang sudah ada tetap berada di `scripts/`.
@@ -19,7 +19,7 @@ YAML draf memisahkan nilai yang telah ditetapkan dari nilai awal yang perlu diku
 
 `preflight.yaml` menggunakan bobot `EfficientNet_B4_Weights.IMAGENET1K_V1`, padding hitam, interpolasi bicubic, dan statistik normalisasi bobot tersebut. Augmentasi awal berupa rotasi maksimum 5°, translasi maksimum 3%, perubahan kecerahan/kontras 0,9–1,1, masing-masing dengan peluang 0,5. Nilai ini khusus uji teknis dan masih dapat ditinjau dari contoh bagian latih sebelum konfigurasi eksperimen dibekukan.
 
-Pengaturan YAML mendukung `extends` relatif dan penggabungan bertingkat. Kunci ganda, kunci yang tidak dikenal, label/skenario/seed yang menyimpang dari protokol, serta nilai operasional yang tidak sah ditolak. `validate` menerima draf; `preflight` memerlukan nilai konkret untuk komponen yang dijalankan. Validator tahap eksperimen memerlukan status beku, izin eksekusi, dan keputusan terbuka yang sudah selesai. CLI eksperimen penuh belum disediakan.
+Pengaturan YAML mendukung `extends` relatif dan penggabungan bertingkat. Kunci ganda, kunci yang tidak dikenal, label/skenario/seed yang menyimpang dari protokol, serta nilai operasional yang tidak sah ditolak. `validate` menerima draf; `preflight` memerlukan nilai konkret untuk komponen yang dijalankan. `freeze` mengunci pengaturan yang telah ditinjau dan versi perangkat lunak aktual ke YAML baru. Tahap eksperimen memerlukan konfigurasi beku tersebut.
 
 ## Pemasangan lokal untuk pemeriksaan CPU
 
@@ -56,8 +56,18 @@ Setiap preflight membuat direktori baru `outputs/preflight/<run_id>/` berisi kon
 
 Tambahkan `--check-checkpoint` untuk memeriksa penyimpanan/pemuatan ulang model dan Adam pada batch yang sama. Pemeriksaan ini memerlukan ruang sementara sekitar ukuran bobot beserta dua momen Adam; CLI menolak bila ruang kurang. Berkas checkpoint sementara dibersihkan setelah pemeriksaan. Pengujian checkpoint/RNG juga tersedia pada jaringan sintetis kecil dalam unit test.
 
-Pada server GPU, perintah preflight yang sama dapat memakai `--device cuda --batch-size 8`, lalu ukuran 16 dan 32 sesuai kapasitas. Tahap awal ini memakai float32; uji AMP dan pelatihan multi-epoch belum diimplementasikan. Pemilihan batch final menggunakan catatan kedua sumber sebelum pencarian hiperparameter dimulai.
+Pada server GPU, perintah preflight yang sama dapat memakai `--device cuda --batch-size 8`, lalu ukuran 16 dan 32 sesuai kapasitas. Pengaturan `runtime.mixed_precision` menentukan float32 atau AMP CUDA. Pemilihan batch final menggunakan catatan kedua sumber sebelum pencarian hiperparameter dimulai.
 
-## Tahap berikutnya
+## Perintah eksperimen di server
 
-Setelah uji teknis GPU, lengkapi `configs/experiment_frozen.yaml`, lalu implementasikan pelatihan per epoch, pemilihan checkpoint, pencarian, dan pelatihan final. Evaluator E1–E4, penggabungan hasil, dan Grad-CAM mengikuti setelah komponen tersebut siap. Prediksi data uji belum dibuka oleh dua perintah saat ini.
+```bash
+# Tinjau server.example.yaml dan jalankan preflight terlebih dahulu.
+implementation/.venv/bin/python -m opg freeze --config implementation/configs/server.example.yaml
+implementation/.venv/bin/python -m opg search
+implementation/.venv/bin/python -m opg train-final
+implementation/.venv/bin/python -m opg evaluate
+implementation/.venv/bin/python -m opg aggregate
+implementation/.venv/bin/python -m opg gradcam
+```
+
+Seluruh penjelasan pengaturan server, posisi hasil, penanganan alias/percobaan gagal, dan aturan pembukaan data uji ada pada [runbook](RUNBOOK_GPU.md). Penyiapan kode dan pengujian sintetis lokal tidak menjalankan rangkaian penelitian tersebut.

@@ -4,6 +4,8 @@ Tanggal: 23 Oktober 2026. Acuan naskah adalah `Skripsi_FatoniMurfidSyaafii_23515
 
 Pembaruan pelaksanaan: tahap A–B telah dibuat dan diperiksa menggunakan CPU pada 23 Oktober 2026. Bukti, batas pemeriksaan, dan tahap berikutnya dirangkum pada [Progres Tahap A–B](PROGRES_BAB5_TAHAP_A_B_20261023.md). Struktur dan urutan di bawah tetap menjadi rencana untuk komponen lanjutan.
 
+Pembaruan penyiapan kode berikutnya: trainer, tuning, registry pengembangan, evaluator, agregasi, dan Grad-CAM telah disiapkan serta diperiksa memakai integrasi sintetis. Rincian ada pada [Progres Pipeline Bab V](PROGRES_PIPELINE_BAB5_20261023.md). Peneliti menjalankan eksperimen aktual pada server mengikuti [runbook](../../implementation/RUNBOOK_GPU.md).
+
 ## 1. Arah Bab V
 
 Bab V berjudul **Implementasi**. Bab IV telah menjelaskan rancangan; Bab V menunjukkan penerapan rancangan tersebut dalam program, konfigurasi yang benar-benar dipakai, serta pemeriksaan bahwa program menjalankan prosedur penelitian. Skor pengujian E1–E4, kurva hasil eksperimen, analisis perubahan performa, dan interpretasi peta Grad-CAM menjadi pembahasan Bab VI.

@@ -37,6 +37,11 @@ def binary_logits(model, images):
     return logits.squeeze(1)
 
 
+def binary_probabilities(logits):
+    """Use float32 sigmoid consistently, including under CUDA autocast."""
+    return torch.sigmoid(logits.float())
+
+
 def model_summary(model) -> dict:
     return {"architecture": "efficientnet_b4", "output_logits": 1,
             "parameters": sum(p.numel() for p in model.parameters()),
