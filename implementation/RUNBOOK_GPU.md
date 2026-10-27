@@ -4,7 +4,27 @@ Seluruh perintah dijalankan dari akar repo `skripsi/`. Akses server dan pemindah
 
 ## 1. Siapkan lingkungan
 
-Gunakan Python ≥3.11 dan pasangan PyTorch 2.5.1/Torchvision 0.20.1. Pasang build CUDA sesuai driver server menggunakan [instruksi resmi versi PyTorch](https://pytorch.org/get-started/previous-versions/#v251). Contoh berikut untuk server yang kompatibel dengan build CUDA 12.4:
+Untuk setup awal, download HF dan smoke test sekaligus, cukup jalankan `bash implementation/scripts/bootstrap_smoke.sh` setelah clone. Lihat [petunjuk quick start](README.md#mulai-dari-clone-unduh-hf-dan-smoke-test). Tahapan manual di bawah tetap tersedia untuk pengaturan eksperimen setelah smoke test selesai.
+
+Gunakan `uv` yang sudah dipasang sesuai [panduan resmi](https://docs.astral.sh/uv/getting-started/installation/). Script berikut membuat atau memakai ulang `implementation/.venv`, memasang paket, memeriksa dependensi, dan menguji operasi kecil PyTorch/Torchvision pada perangkat. Tidak ada pelatihan, unduhan dataset, penyalinan konfigurasi, atau pembekuan otomatis.
+
+Untuk server NVIDIA yang kompatibel dengan build CUDA 12.4:
+
+```bash
+bash implementation/scripts/setup_uv.sh --backend cu124
+```
+
+Untuk pemeriksaan CPU:
+
+```bash
+bash implementation/scripts/setup_uv.sh --backend cpu
+```
+
+Script memakai Python 3.12 sesuai environment verifikasi (NumPy yang dipatok memerlukan Python ≥3.12). Environment yang sudah ada harus memakai versi Python tersebut; script tidak menghapus atau menggantinya. CUDA yang tidak tersedia menyebabkan kegagalan, bukan perpindahan diam-diam ke CPU. Script tidak memasang driver NVIDIA atau mengonfigurasi SSH.
+
+Versi utama dipatok ke PyTorch 2.5.1/Torchvision 0.20.1, NumPy 2.5.2, Pillow 12.3.0, dan PyYAML 6.0.3. Ini **bukan lockfile seluruh dependensi transitif**: versi aktual tetap dicatat saat `freeze`. Jangan menjalankan ulang setup atau memperbarui paket di tengah study beku. Pemilihan wheel melalui `uv pip --torch-backend` mengikuti [integrasi resmi uv/PyTorch](https://docs.astral.sh/uv/guides/integration/pytorch/); pasangan CUDA mengacu pada [PyTorch v2.5.1](https://pytorch.org/get-started/previous-versions/#v251).
+
+Alternatif pemasangan manual dengan pip:
 
 ```bash
 python3 -m venv implementation/.venv

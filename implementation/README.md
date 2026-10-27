@@ -11,6 +11,22 @@ Status saat ini: **kode pipeline telah disiapkan** dari validasi dan pelatihan s
 - `tests/`: pemeriksaan komponen serta alur sintetis lengkap dengan checkpoint, 24 slot evaluasi, dan 32 slot visualisasi.
 - `outputs/`: keluaran lokal percobaan, checkpoint, prediksi, dan visualisasi; diabaikan Git.
 
+## Mulai dari clone: unduh HF dan smoke test
+
+```bash
+git clone --branch codex/clean-dataset-final git@github.com:tonimurfid/skripsi.git
+cd skripsi
+bash implementation/scripts/bootstrap_smoke.sh
+```
+
+Script memasang `uv` bila belum tersedia, menyiapkan environment CUDA 12.4, meminta login HF bila diperlukan, mengunduh dataset privat pada commit `06aef139164433fbb7b1005cab53bb1b126725c2`, memvalidasi manifest serta hash citra, dan menjalankan satu langkah forward/backward/Adam serta round-trip checkpoint pada bagian latih masing-masing sumber. Gunakan akun HF yang memiliki akses baca. Token tidak ditulis di kode atau argumen command; login dapat menyimpannya dalam cache autentikasi HF pengguna.
+
+Default batch diagnostik 8; gunakan `--batch-size 4` jika memori GPU tidak cukup, atau `--cpu` untuk CPU (default batch 1). Script tidak memasang driver NVIDIA. Sediakan internet dan sekitar 10 GB ruang kosong untuk paket CUDA, dataset lengkap sekitar 2 GB, bobot pralatih, serta checkpoint sementara; ini perkiraan, bukan jaminan kapasitas.
+
+`--skip-setup` memakai environment yang sudah siap dan `--skip-download` memakai dataset lokal yang tersedia, tetapi validasi hash tetap dijalankan. Unduhan menggunakan cache HF sehingga dapat dilanjutkan dengan menjalankan ulang script. Konfigurasi server tidak diubah. Bootstrap ditolak bila konfigurasi beku atau direktori study sudah ada untuk melindungi eksperimen berjalan.
+
+Log berada di `outputs/bootstrap/run_*/`, sedangkan JSON diagnostik berada di `outputs/preflight/<run_id>/report.json`. Tidak ada tuning, training final, evaluasi test, atau freeze konfigurasi otomatis. Smoke test satu batch bukan pengukuran performa penelitian atau jaminan batch maksimum.
+
 Dataset dibaca dari `../dataset_filtered_final/` dengan jalur yang diselesaikan terhadap akar repo. Pembagian dibaca dari manifest yang sudah dibekukan pada `docs/project/assets/adult_split_20260929/`. Semua kode eksperimen baru ditaruh di folder ini; utilitas arsip/dokumen yang sudah ada tetap berada di `scripts/`.
 
 ## Konfigurasi
@@ -24,6 +40,15 @@ Pengaturan YAML mendukung `extends` relatif dan penggabungan bertingkat. Kunci g
 ## Pemasangan lokal untuk pemeriksaan CPU
 
 Dari akar repo:
+
+```bash
+bash implementation/scripts/setup_uv.sh --backend cpu
+# Di server GPU, gunakan --backend cu124. Default Python 3.12.
+```
+
+Script memerlukan `uv` terpasang dan hanya menyiapkan environment serta pemeriksaan perangkat, bukan menjalankan eksperimen. Detail dan batasannya tersedia pada [runbook](RUNBOOK_GPU.md#1-siapkan-lingkungan). Setelah setup, semua perintah `.venv/bin/python` di bawah tetap berlaku tanpa aktivasi environment.
+
+Alternatif manual:
 
 ```bash
 python3 -m venv implementation/.venv
