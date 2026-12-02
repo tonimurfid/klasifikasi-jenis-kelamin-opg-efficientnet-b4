@@ -1,72 +1,76 @@
-# Skripsi — Klasifikasi Jenis Kelamin Berdasarkan Radiograf Panoramik Gigi Dewasa Menggunakan EfficientNet-B4
+# Thesis — Sex Classification from Adult Dental Panoramic Radiographs Using EfficientNet-B4
 
-Repositori naskah, implementasi, dan analisis penelitian Fatoni Murfid Syaafii.
-Branch utama adalah **main**. Dataset, kredensial, tanggapan penilai beridentitas
-pribadi, dan turunan radiograf privat tidak disertakan dalam Git.
+Manuscript, implementation, and research analysis by Fatoni Murfid Syaafii.
+The primary branch is **main**. Datasets, credentials, identifiable reviewer
+responses, and private radiograph derivatives are excluded from Git.
 
-## Naskah dan hasil terbaru
+## Latest Manuscript and Results
 
-| Yang dicari | Lokasi |
+| Resource | Location |
 |---|---|
-| Draf Markdown Bab I–VII | [docs/skripsi/chapters/](docs/skripsi/chapters/) |
-| Bab VI Hasil dan Pembahasan | [bab6_hasil_dan_pembahasan_draft.md](docs/skripsi/chapters/bab6_hasil_dan_pembahasan_draft.md) |
-| Bab VII Penutup | [bab7_penutup_draft.md](docs/skripsi/chapters/bab7_penutup_draft.md) |
-| Acuan PDF final dan basis pengetahuan | [BASE_PENGETAHUAN_BAB7_DARI_PDF_FINAL.md](docs/project/BASE_PENGETAHUAN_BAB7_DARI_PDF_FINAL.md) |
-| Grafik cetak Bab VI dan kurva pelatihan | [bab6_cetak_20261201/](docs/project/assets/bab6_cetak_20261201/README.md) |
-| Audit eksperimen | [ANALISIS_HASIL_EKSPERIMEN_20261029.md](docs/project/ANALISIS_HASIL_EKSPERIMEN_20261029.md) |
-| Klarifikasi dan batas draf | [CATATAN_DRAF_BAB6.md](docs/project/CATATAN_DRAF_BAB6.md) |
-| Peta lengkap berkas lokal/arsip | [PETA_PATH_PENTING.md](PETA_PATH_PENTING.md) |
+| Markdown drafts, Chapters I–VII | [docs/skripsi/chapters/](docs/skripsi/chapters/) |
+| Chapter VI: Results and Discussion | [bab6_hasil_dan_pembahasan_draft.md](docs/skripsi/chapters/bab6_hasil_dan_pembahasan_draft.md) |
+| Chapter VII: Conclusions and Recommendations | [bab7_penutup_draft.md](docs/skripsi/chapters/bab7_penutup_draft.md) |
+| Final PDF reference and research knowledge base | [BASE_PENGETAHUAN_BAB7_DARI_PDF_FINAL.md](docs/project/BASE_PENGETAHUAN_BAB7_DARI_PDF_FINAL.md) |
+| Print-ready Chapter VI figures and training curves | [bab6_cetak_20261201/](docs/project/assets/bab6_cetak_20261201/README.md) |
+| Experiment audit | [ANALISIS_HASIL_EKSPERIMEN_20261029.md](docs/project/ANALISIS_HASIL_EKSPERIMEN_20261029.md) |
+| Draft clarifications and limitations | [CATATAN_DRAF_BAB6.md](docs/project/CATATAN_DRAF_BAB6.md) |
+| Local file and archive directory | [PETA_PATH_PENTING.md](PETA_PATH_PENTING.md) |
 
-Markdown merupakan naskah kerja. PDF/Word historis dipertahankan untuk
-keterlacakan, bukan dianggap otomatis identik dengan draf terbaru. PDF final
-28 November berada di workspace peneliti sebagaimana dicatat pada basis
-pengetahuan; berkas di luar checkout tidak otomatis ikut Git.
+The Markdown files are working drafts. Historical PDF and Word documents are
+retained for traceability and are not necessarily identical to the latest drafts.
+The November 28 final PDF is stored in the researcher's workspace, as documented
+in the knowledge base; files outside this checkout are not automatically tracked.
+The thesis and most supporting documents are written in Indonesian.
 
-## Implementasi
+## Implementation
 
 ```bash
 git clone --branch main git@github.com:tonimurfid/skripsi.git
 cd skripsi
 ```
 
-- Instalasi uv, unduhan dataset privat, dan smoke test: [implementation/README.md](implementation/README.md).
-- Model, pelatihan, dan evaluasi: [implementation/src/opg/](implementation/src/opg/).
-- Konfigurasi YAML: [implementation/configs/](implementation/configs/).
-- Panduan GPU: [implementation/RUNBOOK_GPU.md](implementation/RUNBOOK_GPU.md).
-- Split beku: [adult_split_20260929/](docs/project/assets/adult_split_20260929/).
-- Skrip pengolahan dan audit: [scripts/](scripts/).
-- Generator dan Apps Script Grad-CAM: [qualitative_gradcam_form/](implementation/qualitative_gradcam_form/README.md).
+- uv setup, private dataset download, and smoke tests: [implementation/README.md](implementation/README.md).
+- Model, training, and evaluation code: [implementation/src/opg/](implementation/src/opg/).
+- YAML configuration: [implementation/configs/](implementation/configs/).
+- GPU runbook: [implementation/RUNBOOK_GPU.md](implementation/RUNBOOK_GPU.md).
+- Frozen data splits: [adult_split_20260929/](docs/project/assets/adult_split_20260929/).
+- Data processing and audit scripts: [scripts/](scripts/).
+- Grad-CAM asset generator and Google Apps Script: [qualitative_gradcam_form/](implementation/qualitative_gradcam_form/README.md).
 
-Perbaikan naskah/gambar tidak menjalankan pelatihan baru. IIUM selected
-merupakan alias baseline, bukan replikasi independen. Perhatikan batas
-verifikasi dalam laporan audit.
+Manuscript and figure revisions do not trigger new training runs. The selected
+IIUM configuration is an alias of the baseline, not an independent replication.
+Consult the audit report for verification limits.
 
 ## Dataset
 
-Dataset skripsi adalah **1.573 citra usia ≥18,0 tahun**: 313 FKG UB dan 1.260
-IIUM. Model dilatih terpisah per sumber, bukan menggunakan data gabungan.
+The thesis dataset contains **1,573 radiographs from adults aged ≥18.0 years**:
+313 from FKG UB and 1,260 from IIUM. Models are trained separately for each
+source, not on a combined dataset.
 
-Salinan dataset lokal VPS dihapus pada 21 November 2026 atas permintaan
-peneliti setelah **39.620 berkas backup di Google Drive diperiksa dan cocok**.
-Seluruh versi dataset dan split berada di
-**My Drive → all about skripsi → data/**. Drive tidak dihapus.
-Split beku tetap disimpan dalam repo; jangan membaginya ulang tanpa protokol baru.
+Local VPS dataset copies were removed on November 21, 2026, at the researcher's
+request, after **all 39,620 backup files on Google Drive were checked and matched**.
+All dataset versions and splits are archived at
+**My Drive → all about skripsi → data/**. The Drive copies were not deleted.
+Frozen split manifests remain in the repository; do not regenerate the splits
+without a new experimental protocol.
 
-Lihat [DATASET_SKRIPSI_FINAL.md](docs/project/DATASET_SKRIPSI_FINAL.md)
-untuk rilis privat dan cara menelusuri dataset final. Data perlu dipulihkan
-sebelum menjalankan tahap yang memerlukan citra. Arsip hasil server tidak
-menyertakan checkpoint biner model penelitian.
+See [DATASET_SKRIPSI_FINAL.md](docs/project/DATASET_SKRIPSI_FINAL.md)
+for the private release and final dataset provenance. Restore the dataset
+before running stages that require images. The experiment archive received
+from the server does not include trained model checkpoint binaries.
 
-## Arsip dan privasi
+## Archives and Privacy
 
-- Proposal lama, template, dan keluaran Word: [docs/proposal/](docs/proposal/).
-- Referensi: [docs/references/](docs/references/).
-- Rencana dan catatan kerja: [docs/project/](docs/project/).
-- Aset manualisasi dan analisis: [docs/project/assets/](docs/project/assets/).
-- Laporan lokal: [docs/reports/](docs/reports/README.md).
+- Previous proposals, templates, and Word outputs: [docs/proposal/](docs/proposal/).
+- References: [docs/references/](docs/references/).
+- Plans and working notes: [docs/project/](docs/project/).
+- Worked numerical examples and analysis assets: [docs/project/assets/](docs/project/assets/).
+- Local reports: [docs/reports/](docs/reports/README.md).
 
-Radiograf, ZIP privat, respons formulir mentah, dan metadata sensitif tetap
-tersedia lokal atau pada penyimpanan privat, tetapi tidak ikut commit.
-Sebagian tautan gambar draf memerlukan aset lokal; checkout GitHub saja
-bukan paket publikasi lengkap. Jangan unggah token, OAuth, atau identitas
-pribadi. Izin penggunaan/publikasi data terpisah dari pembekuan teknis.
+Radiographs, private ZIP bundles, raw form responses, and sensitive metadata
+remain in local or private storage and are excluded from commits. Some draft
+image links require local assets; a GitHub checkout alone is not a complete
+publication package. Never commit tokens, OAuth credentials, or personal
+identifiers. Permission to use or publish data is separate from technical
+dataset freezing.
