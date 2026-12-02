@@ -1,0 +1,17 @@
+case_id,original_drive_file_id,overlay_drive_file_id,anonymization_reviewed,blinding_reviewed,overlay_target,overlay_verified
+K01,,,false,false,predicted,false
+K02,,,false,false,predicted,false
+K03,,,false,false,predicted,false
+K04,,,false,false,predicted,false
+K05,,,false,false,predicted,false
+K06,,,false,false,predicted,false
+K07,,,false,false,predicted,false
+K08,,,false,false,predicted,false
+K09,,,false,false,predicted,false
+K10,,,false,false,predicted,false
+K11,,,false,false,predicted,false
+K12,,,false,false,predicted,false
+K13,,,false,false,predicted,false
+K14,,,false,false,predicted,false
+K15,,,false,false,predicted,false
+K16,,,false,false,predicted,false

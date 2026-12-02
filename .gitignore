@@ -4,6 +4,7 @@
 dataset/
 dataset_cleaned/
 dataset_filtered/
+dataset_filtered_final/
 dataset_full/
 dataset_under18/
 dataset_full.zip
@@ -15,3 +16,21 @@ __pycache__/
 
 # Local holding area for files intentionally removed from the organized tree.
 trash/
+
+# Raw qualitative exports and radiograph derivatives stay private.
+/qualitative_result/
+/qualitative_gradcam_16_mandibula_balanced/
+/docs/project/assets/analisis_eksperimen_20261029/gradcam_pair_*.jpg
+/docs/reports/*.pdf
+
+# Never commit authentication material.
+.env
+.env.*
+!.env.example
+client_secret_*.json
+rclone.conf
+rclone.conf.*
+*.pem
+*.key
+PRIVATE_*
+*_PRIVATE.*

@@ -1,0 +1,4 @@
+# Local evidence and full PDF extraction; not a publication bundle.
+*.json
+*.txt
+*.csv

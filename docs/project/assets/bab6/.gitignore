@@ -1,0 +1,5 @@
+# Radiograph derivatives and respondent content need separate permission.
+*.png
+PRIVATE_*
+tables.md
+lampiran_bab6.md

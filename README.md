@@ -1,69 +1,72 @@
-# Skripsi — Klasifikasi Jenis Kelamin dari Radiograf Panoramik Gigi Dewasa
+# Skripsi — Klasifikasi Jenis Kelamin Berdasarkan Radiograf Panoramik Gigi Dewasa Menggunakan EfficientNet-B4
 
-Peta proyek ini dibuat agar setiap dokumen, dataset, dan keluaran QC mudah
-ditemukan. Dataset asli tidak diubah atau dihapus; keluaran yang sudah
-digantikan disimpan secara recoverable di `trash/`.
+Repositori naskah, implementasi, dan analisis penelitian Fatoni Murfid Syaafii.
+Branch utama adalah **main**. Dataset, kredensial, tanggapan penilai beridentitas
+pribadi, dan turunan radiograf privat tidak disertakan dalam Git.
 
-## Mulai dari sini
+## Naskah dan hasil terbaru
 
-- Naskah Bab I–III terbaru yang diekstrak dari PDF dan direvisi:
-  [`docs/skripsi/chapters/`](docs/skripsi/chapters/)
-- Versi proposal dan riwayat revisi sebelumnya:
-  [`docs/proposal/chapters/`](docs/proposal/chapters/)
-- Draft Word dan Markdown: [`docs/proposal/drafts/`](docs/proposal/drafts/)
-- Proposal Word yang sudah diselaraskan dengan template:
-  [`docs/proposal/output/proposal_bab1-3_aligned_template.docx`](docs/proposal/output/proposal_bab1-3_aligned_template.docx)
-- Template resmi proposal: [`docs/proposal/template/`](docs/proposal/template/)
-- Referensi, PDF pembanding, dan daftar pustaka: [`docs/references/`](docs/references/)
-- Catatan proses, rencana, dan review: [`docs/project/`](docs/project/)
-- Draft Bab IV Perancangan: [`docs/skripsi/chapters/bab4_perancangan_draft.md`](docs/skripsi/chapters/bab4_perancangan_draft.md)
+| Yang dicari | Lokasi |
+|---|---|
+| Draf Markdown Bab I–VII | [docs/skripsi/chapters/](docs/skripsi/chapters/) |
+| Bab VI Hasil dan Pembahasan | [bab6_hasil_dan_pembahasan_draft.md](docs/skripsi/chapters/bab6_hasil_dan_pembahasan_draft.md) |
+| Bab VII Penutup | [bab7_penutup_draft.md](docs/skripsi/chapters/bab7_penutup_draft.md) |
+| Acuan PDF final dan basis pengetahuan | [BASE_PENGETAHUAN_BAB7_DARI_PDF_FINAL.md](docs/project/BASE_PENGETAHUAN_BAB7_DARI_PDF_FINAL.md) |
+| Grafik cetak Bab VI dan kurva pelatihan | [bab6_cetak_20261201/](docs/project/assets/bab6_cetak_20261201/README.md) |
+| Audit eksperimen | [ANALISIS_HASIL_EKSPERIMEN_20261029.md](docs/project/ANALISIS_HASIL_EKSPERIMEN_20261029.md) |
+| Klarifikasi dan batas draf | [CATATAN_DRAF_BAB6.md](docs/project/CATATAN_DRAF_BAB6.md) |
+| Peta lengkap berkas lokal/arsip | [PETA_PATH_PENTING.md](PETA_PATH_PENTING.md) |
+
+Markdown merupakan naskah kerja. PDF/Word historis dipertahankan untuk
+keterlacakan, bukan dianggap otomatis identik dengan draf terbaru. PDF final
+28 November berada di workspace peneliti sebagaimana dicatat pada basis
+pengetahuan; berkas di luar checkout tidak otomatis ikut Git.
+
+## Implementasi
+
+```bash
+git clone --branch main git@github.com:tonimurfid/skripsi.git
+cd skripsi
+```
+
+- Instalasi uv, unduhan dataset privat, dan smoke test: [implementation/README.md](implementation/README.md).
+- Model, pelatihan, dan evaluasi: [implementation/src/opg/](implementation/src/opg/).
+- Konfigurasi YAML: [implementation/configs/](implementation/configs/).
+- Panduan GPU: [implementation/RUNBOOK_GPU.md](implementation/RUNBOOK_GPU.md).
+- Split beku: [adult_split_20260929/](docs/project/assets/adult_split_20260929/).
+- Skrip pengolahan dan audit: [scripts/](scripts/).
+- Generator dan Apps Script Grad-CAM: [qualitative_gradcam_form/](implementation/qualitative_gradcam_form/README.md).
+
+Perbaikan naskah/gambar tidak menjalankan pelatihan baru. IIUM selected
+merupakan alias baseline, bukan replikasi independen. Perhatikan batas
+verifikasi dalam laporan audit.
 
 ## Dataset
 
-Seluruh lokasi dataset di bawah bersifat **lokal** dan dikecualikan dari Git
-melalui `.gitignore`. Tabel ini merupakan peta kerja untuk anggota tim yang
-memiliki salinan data dengan struktur yang sama; citra, metadata QC, ZIP, dan
-catatan anotator tidak disimpan dalam repository GitHub.
+Dataset skripsi adalah **1.573 citra usia ≥18,0 tahun**: 313 FKG UB dan 1.260
+IIUM. Model dilatih terpisah per sumber, bukan menggunakan data gabungan.
 
-| Lokasi | Isi dan kegunaan |
-| --- | --- |
-| [`dataset/`](dataset/) | Sumber awal dan arsip privat. Jangan unggah apa adanya. |
-| [`dataset_cleaned/`](dataset_cleaned/) | Derivatif dewasa yang telah dibersihkan untuk rilis/Hugging Face sesuai README lokalnya. |
-| [`dataset_filtered/`](dataset_filtered/) | Dataset penelitian dewasa (usia >=18.0) dan audit visual utama. Ini adalah dataset kerja model skripsi. |
-| [`dataset_under18/`](dataset_under18/) | Derivatif usia 4 hingga <18 untuk audit terpisah; bukan dataset utama skripsi dewasa. |
-| [`dataset_full/`](dataset_full/) | Koleksi lengkap seluruh usia, metadata, hasil QC usia >=4, dan catatan supervisi. |
-| [`dataset_full.zip`](dataset_full.zip) | Arsip sumber lengkap yang dipakai untuk pencocokan hash. Jangan dihapus atau unggah publik. |
+Salinan dataset lokal VPS dihapus pada 21 November 2026 atas permintaan
+peneliti setelah **39.620 berkas backup di Google Drive diperiksa dan cocok**.
+Seluruh versi dataset dan split berada di
+**My Drive → all about skripsi → data/**. Drive tidak dihapus.
+Split beku tetap disimpan dalam repo; jangan membaginya ulang tanpa protokol baru.
 
-### File QC yang paling sering dipakai
+Lihat [DATASET_SKRIPSI_FINAL.md](docs/project/DATASET_SKRIPSI_FINAL.md)
+untuk rilis privat dan cara menelusuri dataset final. Data perlu dipulihkan
+sebelum menjalankan tahap yang memerlukan citra. Arsip hasil server tidak
+menyertakan checkpoint biner model penelitian.
 
-- Registri seluruh foto usia >=4:
-  [`dataset_full/quality_control_registry_age4plus.csv`](dataset_full/quality_control_registry_age4plus.csv)
-- Daftar foto yang perlu review atau pertimbangan eksklusi:
-  [`dataset_full/flagged_images_age4plus.csv`](dataset_full/flagged_images_age4plus.csv)
-- Queue kanonis gabungan catatan mahasiswa dan QC AI:
-  [`dataset_full/flagged_images_ai_and_student_qc_age4plus.csv`](dataset_full/flagged_images_ai_and_student_qc_age4plus.csv)
-- Penjelasan queue gabungan:
-  [`dataset_full/flagged_images_ai_and_student_qc_age4plus.md`](dataset_full/flagged_images_ai_and_student_qc_age4plus.md)
-- CSV internal dengan usia kronologis >=4 dan kolom QC:
-  [`dataset_full/cleaned_data_age4plus_with_qc_PRIVATE.csv`](dataset_full/cleaned_data_age4plus_with_qc_PRIVATE.csv)
+## Arsip dan privasi
 
-> File bertanda `PRIVATE` memuat informasi sensitif (misalnya tanggal lahir
-> atau tanggal foto). File tersebut hanya untuk kerja internal dan tidak boleh
-> diunggah ke GitHub atau Hugging Face.
+- Proposal lama, template, dan keluaran Word: [docs/proposal/](docs/proposal/).
+- Referensi: [docs/references/](docs/references/).
+- Rencana dan catatan kerja: [docs/project/](docs/project/).
+- Aset manualisasi dan analisis: [docs/project/assets/](docs/project/assets/).
+- Laporan lokal: [docs/reports/](docs/reports/README.md).
 
-## Skrip
-
-Semua skrip ada di [`scripts/`](scripts/). Jalankan dari root proyek, misalnya:
-
-```bash
-python3 scripts/build_full_qc_registry.py
-```
-
-Skrip pembangun QC, CSV usia >=4, dan queue gabungan telah menggunakan path
-proyek yang baru. Mereka tidak memodifikasi citra sumber.
-
-## Arsip lokal recoverable
-
-Folder lokal `trash/` berisi keluaran yang sudah digantikan dan Python cache.
-Folder tersebut juga dikecualikan dari Git. Tidak ada file yang dihapus
-permanen pada proses perapian ini.
+Radiograf, ZIP privat, respons formulir mentah, dan metadata sensitif tetap
+tersedia lokal atau pada penyimpanan privat, tetapi tidak ikut commit.
+Sebagian tautan gambar draf memerlukan aset lokal; checkout GitHub saja
+bukan paket publikasi lengkap. Jangan unggah token, OAuth, atau identitas
+pribadi. Izin penggunaan/publikasi data terpisah dari pembekuan teknis.

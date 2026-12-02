@@ -1,0 +1,436 @@
+{
+  "archive_sha256": "488924e77500ef737489c60f8ae8a664dfc5111ad1f677178414f06c3983e711",
+  "status": "passed_with_warnings",
+  "warnings": [
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "fkg_ub_000040",
+      "model_source": "fkg_ub",
+      "configuration": "baseline",
+      "evaluation_probability": 0.0001571055909153074,
+      "gradcam_probability": 0.00015854441153351218,
+      "absolute_difference": 1.4388206182047725e-06,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "fkg_ub_000184",
+      "model_source": "fkg_ub",
+      "configuration": "baseline",
+      "evaluation_probability": 0.14758671820163727,
+      "gradcam_probability": 0.14826323091983795,
+      "absolute_difference": 0.0006765127182006836,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "fkg_ub_000255",
+      "model_source": "fkg_ub",
+      "configuration": "baseline",
+      "evaluation_probability": 0.8614339828491211,
+      "gradcam_probability": 0.8617829084396362,
+      "absolute_difference": 0.0003489255905151367,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "fkg_ub_000294",
+      "model_source": "fkg_ub",
+      "configuration": "baseline",
+      "evaluation_probability": 0.9918984174728394,
+      "gradcam_probability": 0.9918864369392395,
+      "absolute_difference": 1.1980533599853516e-05,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "iium_001179",
+      "model_source": "fkg_ub",
+      "configuration": "baseline",
+      "evaluation_probability": 0.8070670366287231,
+      "gradcam_probability": 0.8064534068107605,
+      "absolute_difference": 0.0006136298179626465,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "iium_000292",
+      "model_source": "fkg_ub",
+      "configuration": "baseline",
+      "evaluation_probability": 0.7343891263008118,
+      "gradcam_probability": 0.7335089445114136,
+      "absolute_difference": 0.0008801817893981934,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "iium_000021",
+      "model_source": "fkg_ub",
+      "configuration": "baseline",
+      "evaluation_probability": 0.8852267861366272,
+      "gradcam_probability": 0.8855232000350952,
+      "absolute_difference": 0.0002964138984680176,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "iium_001283",
+      "model_source": "fkg_ub",
+      "configuration": "baseline",
+      "evaluation_probability": 0.8280028700828552,
+      "gradcam_probability": 0.8286486864089966,
+      "absolute_difference": 0.0006458163261413574,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "fkg_ub_000040",
+      "model_source": "fkg_ub",
+      "configuration": "selected",
+      "evaluation_probability": 0.0001710984215606004,
+      "gradcam_probability": 0.00016903222422115505,
+      "absolute_difference": 2.0661973394453526e-06,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "fkg_ub_000184",
+      "model_source": "fkg_ub",
+      "configuration": "selected",
+      "evaluation_probability": 0.2964269518852234,
+      "gradcam_probability": 0.29485833644866943,
+      "absolute_difference": 0.001568615436553955,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "fkg_ub_000255",
+      "model_source": "fkg_ub",
+      "configuration": "selected",
+      "evaluation_probability": 0.5183923840522766,
+      "gradcam_probability": 0.5153831243515015,
+      "absolute_difference": 0.0030092597007751465,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "fkg_ub_000294",
+      "model_source": "fkg_ub",
+      "configuration": "selected",
+      "evaluation_probability": 0.9750806093215942,
+      "gradcam_probability": 0.9751144051551819,
+      "absolute_difference": 3.3795833587646484e-05,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "iium_001179",
+      "model_source": "fkg_ub",
+      "configuration": "selected",
+      "evaluation_probability": 0.8070603609085083,
+      "gradcam_probability": 0.8069441914558411,
+      "absolute_difference": 0.00011616945266723633,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "iium_000292",
+      "model_source": "fkg_ub",
+      "configuration": "selected",
+      "evaluation_probability": 0.7135392427444458,
+      "gradcam_probability": 0.7144864201545715,
+      "absolute_difference": 0.0009471774101257324,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "iium_000021",
+      "model_source": "fkg_ub",
+      "configuration": "selected",
+      "evaluation_probability": 0.869662880897522,
+      "gradcam_probability": 0.8697419166564941,
+      "absolute_difference": 7.903575897216797e-05,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "iium_001283",
+      "model_source": "fkg_ub",
+      "configuration": "selected",
+      "evaluation_probability": 0.8786430358886719,
+      "gradcam_probability": 0.8789830207824707,
+      "absolute_difference": 0.0003399848937988281,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "fkg_ub_000040",
+      "model_source": "iium",
+      "configuration": "baseline",
+      "evaluation_probability": 0.057784710079431534,
+      "gradcam_probability": 0.059190284460783005,
+      "absolute_difference": 0.001405574381351471,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "fkg_ub_000184",
+      "model_source": "iium",
+      "configuration": "baseline",
+      "evaluation_probability": 0.8308284878730774,
+      "gradcam_probability": 0.8314333558082581,
+      "absolute_difference": 0.0006048679351806641,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "fkg_ub_000255",
+      "model_source": "iium",
+      "configuration": "baseline",
+      "evaluation_probability": 0.646409273147583,
+      "gradcam_probability": 0.6538280248641968,
+      "absolute_difference": 0.0074187517166137695,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "fkg_ub_000294",
+      "model_source": "iium",
+      "configuration": "baseline",
+      "evaluation_probability": 0.8723075985908508,
+      "gradcam_probability": 0.8720928430557251,
+      "absolute_difference": 0.00021475553512573242,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "iium_001179",
+      "model_source": "iium",
+      "configuration": "baseline",
+      "evaluation_probability": 0.4143901765346527,
+      "gradcam_probability": 0.4159051775932312,
+      "absolute_difference": 0.0015150010585784912,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "iium_000292",
+      "model_source": "iium",
+      "configuration": "baseline",
+      "evaluation_probability": 0.6725014448165894,
+      "gradcam_probability": 0.6728347539901733,
+      "absolute_difference": 0.0003333091735839844,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "iium_000021",
+      "model_source": "iium",
+      "configuration": "baseline",
+      "evaluation_probability": 0.9995108842849731,
+      "gradcam_probability": 0.9995157718658447,
+      "absolute_difference": 4.887580871582031e-06,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "iium_001283",
+      "model_source": "iium",
+      "configuration": "baseline",
+      "evaluation_probability": 0.9994526505470276,
+      "gradcam_probability": 0.999455988407135,
+      "absolute_difference": 3.337860107421875e-06,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "fkg_ub_000040",
+      "model_source": "iium",
+      "configuration": "selected",
+      "evaluation_probability": 0.057784710079431534,
+      "gradcam_probability": 0.059190284460783005,
+      "absolute_difference": 0.001405574381351471,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "fkg_ub_000184",
+      "model_source": "iium",
+      "configuration": "selected",
+      "evaluation_probability": 0.8308284878730774,
+      "gradcam_probability": 0.8314333558082581,
+      "absolute_difference": 0.0006048679351806641,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "fkg_ub_000255",
+      "model_source": "iium",
+      "configuration": "selected",
+      "evaluation_probability": 0.646409273147583,
+      "gradcam_probability": 0.6538280248641968,
+      "absolute_difference": 0.0074187517166137695,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "fkg_ub_000294",
+      "model_source": "iium",
+      "configuration": "selected",
+      "evaluation_probability": 0.8723075985908508,
+      "gradcam_probability": 0.8720928430557251,
+      "absolute_difference": 0.00021475553512573242,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "iium_001179",
+      "model_source": "iium",
+      "configuration": "selected",
+      "evaluation_probability": 0.4143901765346527,
+      "gradcam_probability": 0.4159051775932312,
+      "absolute_difference": 0.0015150010585784912,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "iium_000292",
+      "model_source": "iium",
+      "configuration": "selected",
+      "evaluation_probability": 0.6725014448165894,
+      "gradcam_probability": 0.6728347539901733,
+      "absolute_difference": 0.0003333091735839844,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "iium_000021",
+      "model_source": "iium",
+      "configuration": "selected",
+      "evaluation_probability": 0.9995108842849731,
+      "gradcam_probability": 0.9995157718658447,
+      "absolute_difference": 4.887580871582031e-06,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    },
+    {
+      "code": "gradcam_probability",
+      "location": "implementation/outputs/study_beedb70b573b5a24/gradcam/20261029T050028Z_1aca7330/metadata.csv",
+      "sample_id": "iium_001283",
+      "model_source": "iium",
+      "configuration": "selected",
+      "evaluation_probability": 0.9994526505470276,
+      "gradcam_probability": 0.999455988407135,
+      "absolute_difference": 3.337860107421875e-06,
+      "message": "Same-checkpoint probabilities disagree beyond declared tolerance. Different batch sizes are a possible cause, not verified without weights."
+    }
+  ],
+  "archive_files": 204,
+  "evaluations": 24,
+  "search_runs": 8,
+  "unique_final_runs": 9,
+  "final_aliases": 3,
+  "selected": {
+    "fkg_ub": "C03",
+    "iium": "C01"
+  },
+  "gradcam_slots": 32,
+  "gradcam_images": 8,
+  "configuration_sha256": "beedb70b573b5a244ab748c4ff6f4e5fd6f30b2726b6cfa92e1700b897bc9885",
+  "source_bytes_verified": true,
+  "frozen_test_membership_verified": true,
+  "gradcam_probability_agreement_verified": false,
+  "gradcam_probability_comparison": {
+    "compared_slots": 32,
+    "class_and_checkpoint_agreements": 32,
+    "slots_above_tolerance": 32,
+    "max_absolute_difference": 0.0074187517166137695,
+    "maximum_slots": [
+      {
+        "sample_id": "fkg_ub_000255",
+        "model_source": "iium",
+        "configuration": "baseline",
+        "seed": 1103,
+        "evaluation_probability": 0.646409273147583,
+        "gradcam_probability": 0.6538280248641968,
+        "absolute_difference": 0.0074187517166137695
+      },
+      {
+        "sample_id": "fkg_ub_000255",
+        "model_source": "iium",
+        "configuration": "selected",
+        "seed": 1103,
+        "evaluation_probability": 0.646409273147583,
+        "gradcam_probability": 0.6538280248641968,
+        "absolute_difference": 0.0074187517166137695
+      }
+    ]
+  },
+  "checkpoint_verification": {
+    "unique_references": 17,
+    "present_files_verified": 0,
+    "missing_files": [
+      "implementation/outputs/study_beedb70b573b5a24/final/fkg_ub/baseline/seed_1103/attempt_001/best.pt",
+      "implementation/outputs/study_beedb70b573b5a24/final/fkg_ub/baseline/seed_2207/attempt_001/best.pt",
+      "implementation/outputs/study_beedb70b573b5a24/final/fkg_ub/baseline/seed_3301/attempt_001/best.pt",
+      "implementation/outputs/study_beedb70b573b5a24/final/fkg_ub/selected/seed_1103/attempt_001/best.pt",
+      "implementation/outputs/study_beedb70b573b5a24/final/fkg_ub/selected/seed_2207/attempt_001/best.pt",
+      "implementation/outputs/study_beedb70b573b5a24/final/fkg_ub/selected/seed_3301/attempt_001/best.pt",
+      "implementation/outputs/study_beedb70b573b5a24/final/iium/baseline/seed_1103/attempt_001/best.pt",
+      "implementation/outputs/study_beedb70b573b5a24/final/iium/baseline/seed_2207/attempt_001/best.pt",
+      "implementation/outputs/study_beedb70b573b5a24/final/iium/baseline/seed_3301/attempt_001/best.pt",
+      "implementation/outputs/study_beedb70b573b5a24/search/fkg_ub/C01/seed_8128/attempt_001/best.pt",
+      "implementation/outputs/study_beedb70b573b5a24/search/fkg_ub/C02/seed_8128/attempt_001/best.pt",
+      "implementation/outputs/study_beedb70b573b5a24/search/fkg_ub/C03/seed_8128/attempt_001/best.pt",
+      "implementation/outputs/study_beedb70b573b5a24/search/fkg_ub/C04/seed_8128/attempt_001/best.pt",
+      "implementation/outputs/study_beedb70b573b5a24/search/iium/C01/seed_8128/attempt_001/best.pt",
+      "implementation/outputs/study_beedb70b573b5a24/search/iium/C02/seed_8128/attempt_001/best.pt",
+      "implementation/outputs/study_beedb70b573b5a24/search/iium/C03/seed_8128/attempt_001/best.pt",
+      "implementation/outputs/study_beedb70b573b5a24/search/iium/C04/seed_8128/attempt_001/best.pt"
+    ],
+    "weights_loaded": false
+  },
+  "numerical_tolerances": {
+    "sigmoid_absolute": 1e-07,
+    "bce_absolute": 1e-06,
+    "bce_relative": 1e-06,
+    "gradcam_probability_absolute": 1e-06
+  },
+  "checks": "Exact grids, canonical config/source identity, history replay, selection/result hashes, registry, aliases, eval/final binding, available manifests, independent confusion/AUC, CSV logits/probabilities/BCE, paired statistics, Grad-CAM provenance/classes/rendering/alias images passed. Grad-CAM cross-batch probability differences are reported separately as warnings, without a causal claim.",
+  "limitations": [
+    "Recorded checkpoint digests/references are checked; missing checkpoint bytes cannot be verified. No weights are deserialized and no inference/training is rerun.",
+    "History metrics are checked against confusion counts and policy; without validation predictions, validation AUC/BCE and training BCE cannot be independently recomputed.",
+    "Source image pixels and Grad-CAM gradients/activation/heatmap correctness are not re-audited. PNG readability, dimensions, quantized overlay blending, input equality and alias image bytes are checked. Colored pixels do not establish a nonzero/correct activation map.",
+    "Internal hash consistency is not authenticity or proof of execution; coherent rewrites require an external trusted archive digest/signature to detect."
+  ]
+}

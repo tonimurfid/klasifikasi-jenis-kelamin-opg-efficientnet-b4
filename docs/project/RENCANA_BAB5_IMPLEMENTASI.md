@@ -1,5 +1,7 @@
 # Rencana Bab V dan Implementasi Eksperimen
 
+Pembaruan 29 Oktober 2026: hasil eksperimen aktual telah diterima dan diperiksa. Draf naskah tersedia pada [Bab V Implementasi](../skripsi/chapters/bab5_implementasi_draft.md), sedangkan pemeriksaan artefak, bahan Bab VI, dan keterbatasan dicatat pada [Audit Hasil Eksperimen](ANALISIS_HASIL_EKSPERIMEN_20261029.md). Bagian rencana di bawah dipertahankan sebagai riwayat, bukan pernyataan bahwa eksperimen masih belum dijalankan.
+
 Tanggal: 23 Oktober 2026. Acuan naskah adalah `Skripsi_FatoniMurfidSyaafii_235150207111014_P1.pdf`, SHA-256 `6cc7a5ee0804f6aa77b023c9ae0a6b5a19336ad301dfe5557a95e968987a08ce`. Dokumen ini merupakan rencana kerja internal untuk menyusun Bab V berdasarkan implementasi yang akan dibuat. Nama berkas, jalur proyek, dan status pekerjaan di sini tidak otomatis dimasukkan ke narasi skripsi.
 
 Pembaruan pelaksanaan: tahap A–B telah dibuat dan diperiksa menggunakan CPU pada 23 Oktober 2026. Bukti, batas pemeriksaan, dan tahap berikutnya dirangkum pada [Progres Tahap A–B](PROGRES_BAB5_TAHAP_A_B_20261023.md). Struktur dan urutan di bawah tetap menjadi rencana untuk komponen lanjutan.

@@ -14,7 +14,7 @@ Status saat ini: **kode pipeline telah disiapkan** dari validasi dan pelatihan s
 ## Mulai dari clone: unduh HF dan smoke test
 
 ```bash
-git clone --branch codex/clean-dataset-final git@github.com:tonimurfid/skripsi.git
+git clone --branch main git@github.com:tonimurfid/skripsi.git
 cd skripsi
 bash implementation/scripts/bootstrap_smoke.sh
 ```

@@ -1,0 +1,88 @@
+{
+  "archive_sha256": "488924e77500ef737489c60f8ae8a664dfc5111ad1f677178414f06c3983e711",
+  "form_sha256": "7d4040cea300d17a372d52598394ee5ef73f7bc0a56c9b2bf30836dba5788fda",
+  "per_seed_values_verified": true,
+  "paired_gap_verified": true,
+  "history_runs": [
+    {
+      "source": "fkg_ub",
+      "configuration": "baseline",
+      "seed": "1103",
+      "best_epoch": 17,
+      "epochs_completed": 18
+    },
+    {
+      "source": "fkg_ub",
+      "configuration": "baseline",
+      "seed": "2207",
+      "best_epoch": 7,
+      "epochs_completed": 12
+    },
+    {
+      "source": "fkg_ub",
+      "configuration": "baseline",
+      "seed": "3301",
+      "best_epoch": 10,
+      "epochs_completed": 15
+    },
+    {
+      "source": "fkg_ub",
+      "configuration": "selected",
+      "seed": "1103",
+      "best_epoch": 12,
+      "epochs_completed": 17
+    },
+    {
+      "source": "fkg_ub",
+      "configuration": "selected",
+      "seed": "2207",
+      "best_epoch": 7,
+      "epochs_completed": 12
+    },
+    {
+      "source": "fkg_ub",
+      "configuration": "selected",
+      "seed": "3301",
+      "best_epoch": 13,
+      "epochs_completed": 18
+    },
+    {
+      "source": "iium",
+      "configuration": "baseline",
+      "seed": "1103",
+      "best_epoch": 7,
+      "epochs_completed": 12
+    },
+    {
+      "source": "iium",
+      "configuration": "baseline",
+      "seed": "2207",
+      "best_epoch": 10,
+      "epochs_completed": 15
+    },
+    {
+      "source": "iium",
+      "configuration": "baseline",
+      "seed": "3301",
+      "best_epoch": 11,
+      "epochs_completed": 16
+    }
+  ],
+  "main_figure_width_cm": 15.24,
+  "main_axis_font_pt": 14,
+  "main_tick_font_pt": 13,
+  "main_legend_font_pt": 12,
+  "png_dpi": 300,
+  "training_curves": "9 unique final runs; IIUM selected is baseline alias; no training BA invented",
+  "instrument": {
+    "pages": 49,
+    "unchanged_case_images": 32,
+    "unchanged_questions": 48,
+    "respondent_fields": "replaced with P01 explanatory note",
+    "links_removed": true
+  },
+  "limitations": [
+    "SD across seeds is not a patient confidence interval",
+    "Embedded radiograph source/device markers remain; not a new patient de-identification audit"
+  ]
+}

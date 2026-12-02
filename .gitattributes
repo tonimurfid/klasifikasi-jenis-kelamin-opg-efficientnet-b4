@@ -1,0 +1,2 @@
+# Preserve source CSV bytes; CRLF is valid and is not trailing whitespace.
+*.csv whitespace=cr-at-eol

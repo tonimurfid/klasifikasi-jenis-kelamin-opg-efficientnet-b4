@@ -1,0 +1,3 @@
+# Contains derived radiographs in the actual instrument and download bundle.
+*.pdf
+*.png
