@@ -86,4 +86,4 @@ print(json.dumps({
     'status': 'setup_verified_no_training_started',
 }, indent=2))
 PY
-printf '\nSetup complete. Next: follow implementation/RUNBOOK_GPU.md (validate and preflight).\n'
+printf '\nSetup complete. Next: follow implementation/README.md (validate and preflight).\n'

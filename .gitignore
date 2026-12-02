@@ -34,3 +34,27 @@ rclone.conf.*
 *.key
 PRIVATE_*
 *_PRIVATE.*
+
+# Main is a code-only checkout. Keep only the frozen training inputs under docs.
+/docs/*
+!/docs/project/
+/docs/project/*
+!/docs/project/assets/
+/docs/project/assets/*
+!/docs/project/assets/adult_split_20260929/
+/implementation/qualitative_gradcam_form/
+/scripts/
+
+# Manuscripts, generated media, archives, and weights belong outside Git.
+*.md
+!README.md
+*.pdf
+*.docx
+*.xlsx
+*.zip
+*.tar.gz
+*.png
+*.jpg
+*.jpeg
+*.pt
+*.pth

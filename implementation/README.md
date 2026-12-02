@@ -1,17 +1,11 @@
-# Implementasi Penelitian OPG
+# Training and Evaluation Pipeline
 
-Folder ini disediakan untuk kode eksperimen skripsi klasifikasi jenis kelamin dari radiograf panoramik gigi dewasa menggunakan EfficientNet-B4.
+Run commands from the repository root. This folder contains the PyTorch
+implementation for EfficientNet-B4 classification from adult dental panoramic
+radiographs, including deterministic loading, search, training, evaluation,
+aggregation, and Grad-CAM.
 
-Status saat ini: **kode pipeline telah disiapkan** dari validasi dan pelatihan sampai tuning, evaluasi E1–E4, agregasi antar-seed, serta Grad-CAM. Pengaturan server ditinjau dan dibekukan ketika penelitian akan dijalankan. Panduan lengkap tersedia pada [RUNBOOK_GPU.md](RUNBOOK_GPU.md); struktur Bab V mengacu pada [rencana penulisan](../docs/project/RENCANA_BAB5_IMPLEMENTASI.md).
-
-## Susunan yang dipakai
-
-- `configs/`: YAML rancangan, preflight, dan [contoh pengaturan server](configs/server.example.yaml).
-- `src/opg/`: validator, audit manifest, Dataset/DataLoader, transformasi, model, seed, trainer, pencarian, registry, evaluator, agregasi, Grad-CAM, dan CLI.
-- `tests/`: pemeriksaan komponen serta alur sintetis lengkap dengan checkpoint, 24 slot evaluasi, dan 32 slot visualisasi.
-- `outputs/`: keluaran lokal percobaan, checkpoint, prediksi, dan visualisasi; diabaikan Git.
-
-## Mulai dari clone: unduh HF dan smoke test
+## 1. Fresh clone: download and smoke test
 
 ```bash
 git clone --branch main git@github.com:tonimurfid/skripsi.git
@@ -19,80 +13,222 @@ cd skripsi
 bash implementation/scripts/bootstrap_smoke.sh
 ```
 
-Script memasang `uv` bila belum tersedia, menyiapkan environment CUDA 12.4, meminta login HF bila diperlukan, mengunduh dataset privat pada commit `06aef139164433fbb7b1005cab53bb1b126725c2`, memvalidasi manifest serta hash citra, dan menjalankan satu langkah forward/backward/Adam serta round-trip checkpoint pada bagian latih masing-masing sumber. Gunakan akun HF yang memiliki akses baca. Token tidak ditulis di kode atau argumen command; login dapat menyimpannya dalam cache autentikasi HF pengguna.
+Bootstrap installs `uv` if missing, prepares Python 3.12/CUDA 12.4 wheels,
+prompts for Hugging Face authentication if needed, downloads the private dataset
+at revision `06aef139164433fbb7b1005cab53bb1b126725c2`, verifies all 1,573
+image hashes, and performs a train-only forward/backward/Adam step plus
+checkpoint save/reload for each source. Tokens are not command-line arguments;
+HF login may save authentication in the user's HF cache. Never commit tokens.
 
-Default batch diagnostik 8; gunakan `--batch-size 4` jika memori GPU tidak cukup, atau `--cpu` untuk CPU (default batch 1). Script tidak memasang driver NVIDIA. Sediakan internet dan sekitar 10 GB ruang kosong untuk paket CUDA, dataset lengkap sekitar 2 GB, bobot pralatih, serta checkpoint sementara; ini perkiraan, bukan jaminan kapasitas.
+- `--cpu`: CPU diagnostics, default batch 1 instead of GPU batch 8.
+- `--batch-size 4`: override the diagnostic batch size.
+- `--skip-setup`: reuse an existing environment.
+- `--skip-download`: use existing data; hash validation still runs.
 
-`--skip-setup` memakai environment yang sudah siap dan `--skip-download` memakai dataset lokal yang tersedia, tetapi validasi hash tetap dijalankan. Unduhan menggunakan cache HF sehingga dapat dilanjutkan dengan menjalankan ulang script. Konfigurasi server tidak diubah. Bootstrap ditolak bila konfigurasi beku atau direktori study sudah ada untuk melindungi eksperimen berjalan.
+Bootstrap refuses an existing frozen configuration or study. It does not tune,
+train final models, open test predictions, or freeze settings. Downloads can
+reuse the HF cache. It does not install NVIDIA drivers. Allow roughly 10 GB
+free for dependencies, the approximately 2 GB dataset, weights, and temporary
+files; actual storage needs vary.
 
-Log berada di `outputs/bootstrap/run_*/`, sedangkan JSON diagnostik berada di `outputs/preflight/<run_id>/report.json`. Tidak ada tuning, training final, evaluasi test, atau freeze konfigurasi otomatis. Smoke test satu batch bukan pengukuran performa penelitian atau jaminan batch maksimum.
+Inspect `outputs/bootstrap/run_*/` logs and
+`outputs/preflight/<run_id>/report.json` under this folder. A one-batch check
+is not evidence of predictive performance or maximum GPU capacity.
 
-Dataset dibaca dari `../dataset_filtered_final/` dengan jalur yang diselesaikan terhadap akar repo. Pembagian dibaca dari manifest yang sudah dibekukan pada `docs/project/assets/adult_split_20260929/`. Semua kode eksperimen baru ditaruh di folder ini; utilitas arsip/dokumen yang sudah ada tetap berada di `scripts/`.
+## 2. Environment-only setup
 
-## Konfigurasi
-
-YAML draf memisahkan nilai yang telah ditetapkan dari nilai awal yang perlu dikunci sebelum pencarian. Nilai `null` menyatakan keputusan yang belum selesai, bukan izin memakai nilai bawaan pustaka secara diam-diam. Pengaturan sumber, seed, praproses, pelatihan, dan pengujian harus dapat ditelusuri dari konfigurasi efektif setiap run.
-
-`preflight.yaml` menggunakan bobot `EfficientNet_B4_Weights.IMAGENET1K_V1`, padding hitam, interpolasi bicubic, dan statistik normalisasi bobot tersebut. Augmentasi awal berupa rotasi maksimum 5°, translasi maksimum 3%, perubahan kecerahan/kontras 0,9–1,1, masing-masing dengan peluang 0,5. Nilai ini khusus uji teknis dan masih dapat ditinjau dari contoh bagian latih sebelum konfigurasi eksperimen dibekukan.
-
-Pengaturan YAML mendukung `extends` relatif dan penggabungan bertingkat. Kunci ganda, kunci yang tidak dikenal, label/skenario/seed yang menyimpang dari protokol, serta nilai operasional yang tidak sah ditolak. `validate` menerima draf; `preflight` memerlukan nilai konkret untuk komponen yang dijalankan. `freeze` mengunci pengaturan yang telah ditinjau dan versi perangkat lunak aktual ke YAML baru. Tahap eksperimen memerlukan konfigurasi beku tersebut.
-
-## Pemasangan lokal untuk pemeriksaan CPU
-
-Dari akar repo:
+Requires an existing `uv` installation:
 
 ```bash
-bash implementation/scripts/setup_uv.sh --backend cpu
-# Di server GPU, gunakan --backend cu124. Default Python 3.12.
+bash implementation/scripts/setup_uv.sh --backend cu124
+# CPU alternative:
+# bash implementation/scripts/setup_uv.sh --backend cpu
 ```
 
-Script memerlukan `uv` terpasang dan hanya menyiapkan environment serta pemeriksaan perangkat, bukan menjalankan eksperimen. Detail dan batasannya tersedia pada [runbook](RUNBOOK_GPU.md#1-siapkan-lingkungan). Setelah setup, semua perintah `.venv/bin/python` di bawah tetap berlaku tanpa aktivasi environment.
+This creates or reuses `implementation/.venv` without deleting it and rejects
+an incompatible Python environment. Primary versions: PyTorch 2.5.1,
+Torchvision 0.20.1, NumPy 2.5.2, Pillow 12.3.0, and PyYAML 6.0.3. This is not a
+full transitive lock; freeze records actual versions. CUDA setup fails if CUDA
+is unavailable, rather than silently using CPU. Setup does not train, download
+data, configure SSH, or freeze settings. Do not rerun setup or update packages
+during a frozen study; a detected study blocks setup.
 
-Alternatif manual:
+## 3. Data and configuration
+
+Restore/download the frozen release to `dataset_filtered_final/`, including
+source subfolders, metadata, and `freeze_manifest.csv`. Committed manifests in
+[adult_split_20260929](../docs/project/assets/adult_split_20260929/README.md)
+fix the split and eight prespecified Grad-CAM examples. The loader never
+generates a new split. Data paths resolve against the repository root.
+
+- `configs/experiment_draft.yaml`: protocol/paths; `null` means unresolved.
+- `configs/preflight.yaml`: concrete diagnostic preprocessing/model settings.
+- `configs/server.example.yaml`: starting point for a GPU server.
+- `configs/server.yaml`: local settings, ignored by Git.
+- `configs/experiment_frozen.yaml`: generated resolved study configuration.
+
+Relative `extends` and nested merging are supported. Duplicate/unknown keys,
+protocol deviations, and invalid values are rejected. The optional archived
+proposal PDF is absent on `main`; its verification field remains false.
+Dataset and manifest checks remain mandatory.
+
+Preflight uses ImageNet B4 weights, black square padding, bicubic resize to
+380 × 380, three channels, and ImageNet normalization. Initial training-only
+augmentation: rotation up to 5°, translation up to 3%, brightness/contrast
+factors 0.9–1.1, each with probability 0.5. Review settings using training data
+before freeze; do not adjust them in response to test results. Validation/test
+transforms do not apply training augmentation.
+
+## 4. Validate and check GPU capacity
 
 ```bash
-python3 -m venv implementation/.venv
-implementation/.venv/bin/pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 'torch==2.5.1+cpu' 'torchvision==0.20.1+cpu'
-implementation/.venv/bin/pip install --no-cache-dir -e implementation
+# Create only for a new study; do not overwrite an existing server configuration.
+cp implementation/configs/server.example.yaml implementation/configs/server.yaml
+implementation/.venv/bin/python -m opg validate \
+  --config implementation/configs/server.yaml --verify-images
+
+implementation/.venv/bin/python -m opg preflight \
+  --config implementation/configs/server.yaml \
+  --source fkg_ub --device cuda --batch-size 8 --check-checkpoint
+implementation/.venv/bin/python -m opg preflight \
+  --config implementation/configs/server.yaml \
+  --source iium --device cuda --batch-size 8 --check-checkpoint
 ```
 
-Pasangan ini telah dipakai untuk verifikasi CPU. Paket versi CPU tidak digunakan untuk menentukan kemampuan GPU. Lingkungan pada server L40 harus mempunyai build PyTorch/CUDA yang sesuai perangkat, dan versi aktualnya dicatat sebelum eksperimen. Identitas bobot serta statistik normalisasi mengacu pada [dokumentasi resmi EfficientNet-B4](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.efficientnet_b4.html).
+Inspect both reports, then test larger batches if appropriate. Set one batch
+size usable for both sources, workers, precision, and reviewed preprocessing
+in `server.yaml`. `runtime.mixed_precision: false` uses float32; `true`
+enables CUDA AMP.
 
-## Perintah yang tersedia
+Preflight reads only the requested source's training subset. The CLI restarts
+when necessary to establish `PYTHONHASHSEED` and cuBLAS settings before
+PyTorch import. `--random-init` is an explicit offline diagnostic, not a
+pretrained-weight check. Temporary checkpoint files are removed after
+verification; pretrained weights are cached in `outputs/weights_cache/`.
+
+## 5. Freeze, search, and train
 
 ```bash
-# YAML, metadata, hash manifest, kelompok, hitungan, dan keberadaan citra.
-implementation/.venv/bin/python -m opg validate
+implementation/.venv/bin/python -m opg freeze \
+  --config implementation/configs/server.yaml \
+  --output implementation/configs/experiment_frozen.yaml
+implementation/.venv/bin/python -m opg search \
+  --config implementation/configs/experiment_frozen.yaml
+implementation/.venv/bin/python -m opg train-final \
+  --config implementation/configs/experiment_frozen.yaml
+```
 
-# Juga cocokkan SHA-256 seluruh 1.573 berkas citra sumber.
-implementation/.venv/bin/python -m opg validate --verify-images
+Freeze checks the reviewed settings, model/layer, manifests, and software
+versions, then writes a new resolved YAML without overwriting a file. Study
+identity binds configuration, data/split, and Python code. Changing code or
+environment mid-study is rejected; a necessary revision requires a new output
+root and a recorded explanation.
 
-# Satu batch latih, ukuran input asli rancangan 380 × 380.
-implementation/.venv/bin/python -m opg preflight --source fkg_ub --device cpu --batch-size 1
-implementation/.venv/bin/python -m opg preflight --source iium --device cpu --batch-size 1
+Initial settings are Adam, maximum 25 epochs, patience 5, baseline learning
+rate `1e-4`, and weight decay `0`. Four LR/weight-decay candidates are
+specified in YAML. Search runs them sequentially on each source with seed
+`8128`, using only that source's train/validation data. Selection uses highest
+validation balanced accuracy, then lowest BCE, then candidate order. Use
+`--source fkg_ub` or `--source iium` to restrict search.
 
-# Unit/integration checks; memakai data sintetis dan audit berkas beku.
+Final training starts from pretrained weights for baseline and selected
+settings at seeds `1103`, `2207`, and `3301`. Best checkpoint: highest
+validation BA, lowest BCE, then earliest epoch. Patience resets only for strict
+BA improvement; a tied-BA/lower-BCE checkpoint may replace the best checkpoint
+without resetting patience. The model uses one logit, `BCEWithLogitsLoss`,
+female=0/male=1, and classification threshold `0.5`.
+
+If selected settings equal baseline, `alias_of` points to that seed's baseline
+run; it is not an independent replication. Completed runs are verified/reused.
+Interrupted attempts need operator inspection; only explicitly retryable
+infrastructure failures receive limited retries. OOM, model, and deterministic
+operation errors stop for inspection. No mid-epoch resume is provided;
+an approved retry starts from scratch.
+
+`development_complete.json` is written after both selections and all 12
+final reporting slots are complete. Evaluation/Grad-CAM verify this registry
+and its checkpoint hashes before reading test images. Allow several GB for
+checkpoints; one B4 checkpoint with Adam moments is approximately 210 MB.
+
+## 6. Evaluate and aggregate
+
+```bash
+implementation/.venv/bin/python -m opg evaluate \
+  --config implementation/configs/experiment_frozen.yaml
+implementation/.venv/bin/python -m opg aggregate \
+  --config implementation/configs/experiment_frozen.yaml
+```
+
+Evaluation has 24 slots: E1–E4 × baseline/selected × three seeds. E1/E2 reuse
+each FKG UB checkpoint; E3/E4 reuse each IIUM checkpoint. FKG UB test contains
+47 images, IIUM 189. Aliases explicitly reuse predictions; reporting slots are
+not unique models.
+
+Outputs: per-image predictions, BCE, confusion counts, BA, accuracy, precision,
+sensitivity, specificity, F1, and AUC-ROC. Undefined metrics carry reasons and
+are JSON `null` / CSV `NA`, not zero. Aggregation rechecks hashes,
+identities/labels, checkpoints, and metrics. It produces per-run and
+mean/sample-SD tables. Gaps E1−E2 and E3−E4 are calculated within seed before
+aggregation. These are descriptive results; variation across three seeds is
+not a patient-level confidence interval. The default is the latest complete
+evaluation; use `--evaluation PATH/TO/results.json` to select another.
+
+## 7. Grad-CAM
+
+```bash
+implementation/.venv/bin/python -m opg gradcam \
+  --config implementation/configs/experiment_frozen.yaml
+```
+
+The core CLI uses eight locked example IDs, two source models, two configuration
+slots, and seed `1103`: 32 visualization slots. Its target is the
+**reference-label** score (`z` for male, `-z` for female), not automatically
+the predicted class. The historical 16-case qualitative Google Form workflow
+uses a separate predicted-class procedure and is archived on the backup branch.
+
+Default settings: target layer `features.8`, bilinear map interpolation,
+per-image maximum normalization, `jet`, overlay alpha `0.4`. Gradients are
+enabled in evaluation mode with no optimizer step. An all-zero map stays zero.
+Each slot records the processed image, heatmap, overlay, probability,
+label/prediction, target class, checkpoint, and alias provenance. Heatmaps are
+qualitative visualizations, not diagnoses or independently validated anatomy
+localizations. Color intensity is not an absolute cross-image effect size.
+
+## 8. Outputs and tests
+
+```text
+implementation/outputs/
+  weights_cache/
+  bootstrap/run_*/
+  preflight/<run_id>/
+  study_<config_hash>/
+    frozen_config.yaml
+    study.json
+    search/<source>/<candidate>/seed_<seed>/
+      attempt_001/{history.jsonl,effective_config.yaml,best.pt,status.json}
+      result.json
+    selected_fkg_ub.json
+    selected_iium.json
+    final/<source>/<configuration>/seed_<seed>/
+    development_complete.json
+    evaluation/<run_id>/{results.json,E1_baseline_1103.csv,...}
+    reports/<run_id>/{summary.json,per_run.csv,per_scenario.csv,gaps.csv}
+    gradcam/<run_id>/{metadata.csv,provenance.json,...}
+```
+
+Atomic checkpoints include model, Adam, RNG/loader generator, precision state,
+configuration, epoch, and validation scores. Outputs, environments, datasets,
+machine settings, and credentials stay outside Git.
+
+```bash
 implementation/.venv/bin/python -m unittest discover -s implementation/tests -v
+
+# Optional real audit; requires the downloaded frozen dataset.
+OPG_REAL_AUDIT=1 implementation/.venv/bin/python -m unittest discover \
+  -s implementation/tests -p test_config_manifests.py -k test_frozen_release -v
 ```
 
-`preflight` memulai ulang proses bila diperlukan agar `PYTHONHASHSEED` dan pengaturan cuBLAS telah berlaku sebelum impor PyTorch. Data yang dimuat hanya bagian latih dari sumber yang disebutkan. Bobot ImageNet diunduh saat penggunaan pertama ke `outputs/weights_cache/`; opsi `--random-init` tersedia untuk pemeriksaan offline dan dicatat sebagai inisialisasi acak pada laporan.
-
-Setiap preflight membuat direktori baru `outputs/preflight/<run_id>/` berisi konfigurasi efektif dan `report.json`, termasuk identitas kode, lingkungan, bobot, sumber/seed, dimensi tensor, BCE, gradien, dan status pembaruan kepala. Bobot hasil satu langkah ini merupakan keluaran diagnostik, bukan model final penelitian. Konfigurasi dan dataset asal tidak ditimpa.
-
-Tambahkan `--check-checkpoint` untuk memeriksa penyimpanan/pemuatan ulang model dan Adam pada batch yang sama. Pemeriksaan ini memerlukan ruang sementara sekitar ukuran bobot beserta dua momen Adam; CLI menolak bila ruang kurang. Berkas checkpoint sementara dibersihkan setelah pemeriksaan. Pengujian checkpoint/RNG juga tersedia pada jaringan sintetis kecil dalam unit test.
-
-Pada server GPU, perintah preflight yang sama dapat memakai `--device cuda --batch-size 8`, lalu ukuran 16 dan 32 sesuai kapasitas. Pengaturan `runtime.mixed_precision` menentukan float32 atau AMP CUDA. Pemilihan batch final menggunakan catatan kedua sumber sebelum pencarian hiperparameter dimulai.
-
-## Perintah eksperimen di server
-
-```bash
-# Tinjau server.example.yaml dan jalankan preflight terlebih dahulu.
-implementation/.venv/bin/python -m opg freeze --config implementation/configs/server.example.yaml
-implementation/.venv/bin/python -m opg search
-implementation/.venv/bin/python -m opg train-final
-implementation/.venv/bin/python -m opg evaluate
-implementation/.venv/bin/python -m opg aggregate
-implementation/.venv/bin/python -m opg gradcam
-```
-
-Seluruh penjelasan pengaturan server, posisi hasil, penanganan alias/percobaan gagal, dan aturan pembukaan data uji ada pada [runbook](RUNBOOK_GPU.md). Penyiapan kode dan pengujian sintetis lokal tidak menjalankan rangkaian penelitian tersebut.
+Default tests use committed manifests and small synthetic networks/data to
+exercise configuration, transforms, seeding, training, checkpoints, evaluation,
+aggregation, and Grad-CAM. They are not a rerun of the actual B4 study or a
+new clinical quality-control review.

@@ -1,76 +1,102 @@
-# Thesis — Sex Classification from Adult Dental Panoramic Radiographs Using EfficientNet-B4
+# Adult Dental Panoramic Radiograph Classification
 
-Manuscript, implementation, and research analysis by Fatoni Murfid Syaafii.
-The primary branch is **main**. Datasets, credentials, identifiable reviewer
-responses, and private radiograph derivatives are excluded from Git.
+PyTorch training and evaluation pipeline for biological sex classification from
+adult dental panoramic radiographs using EfficientNet-B4.
 
-## Latest Manuscript and Results
+`main` contains code, YAML configurations, dependency specifications, tests,
+and frozen split manifests. The complete pre-cleanup thesis tree is preserved on
+[`backup/thesis-2026-12-02`](https://github.com/tonimurfid/skripsi/tree/backup/thesis-2026-12-02)
+at commit `a18e5158665e659c2416c82c93e7f18802adadd0`. Markdown documentation
+on `main` is limited to folder `README.md` files.
 
-| Resource | Location |
-|---|---|
-| Markdown drafts, Chapters I–VII | [docs/skripsi/chapters/](docs/skripsi/chapters/) |
-| Chapter VI: Results and Discussion | [bab6_hasil_dan_pembahasan_draft.md](docs/skripsi/chapters/bab6_hasil_dan_pembahasan_draft.md) |
-| Chapter VII: Conclusions and Recommendations | [bab7_penutup_draft.md](docs/skripsi/chapters/bab7_penutup_draft.md) |
-| Final PDF reference and research knowledge base | [BASE_PENGETAHUAN_BAB7_DARI_PDF_FINAL.md](docs/project/BASE_PENGETAHUAN_BAB7_DARI_PDF_FINAL.md) |
-| Print-ready Chapter VI figures and training curves | [bab6_cetak_20261201/](docs/project/assets/bab6_cetak_20261201/README.md) |
-| Experiment audit | [ANALISIS_HASIL_EKSPERIMEN_20261029.md](docs/project/ANALISIS_HASIL_EKSPERIMEN_20261029.md) |
-| Draft clarifications and limitations | [CATATAN_DRAF_BAB6.md](docs/project/CATATAN_DRAF_BAB6.md) |
-| Local file and archive directory | [PETA_PATH_PENTING.md](PETA_PATH_PENTING.md) |
-
-The Markdown files are working drafts. Historical PDF and Word documents are
-retained for traceability and are not necessarily identical to the latest drafts.
-The November 28 final PDF is stored in the researcher's workspace, as documented
-in the knowledge base; files outside this checkout are not automatically tracked.
-The thesis and most supporting documents are written in Indonesian.
-
-## Implementation
+## Quick start
 
 ```bash
 git clone --branch main git@github.com:tonimurfid/skripsi.git
 cd skripsi
+bash implementation/scripts/bootstrap_smoke.sh
 ```
 
-- uv setup, private dataset download, and smoke tests: [implementation/README.md](implementation/README.md).
-- Model, training, and evaluation code: [implementation/src/opg/](implementation/src/opg/).
-- YAML configuration: [implementation/configs/](implementation/configs/).
-- GPU runbook: [implementation/RUNBOOK_GPU.md](implementation/RUNBOOK_GPU.md).
-- Frozen data splits: [adult_split_20260929/](docs/project/assets/adult_split_20260929/).
-- Data processing and audit scripts: [scripts/](scripts/).
-- Grad-CAM asset generator and Google Apps Script: [qualitative_gradcam_form/](implementation/qualitative_gradcam_form/README.md).
+Bootstrap installs `uv` if necessary, prepares the CUDA 12.4 environment,
+downloads the private frozen dataset, verifies image hashes, and runs a
+train-only smoke test for each source. A compatible NVIDIA driver and a
+Hugging Face account with dataset access are required. Use `--cpu` for CPU
+diagnostics. This does not launch tuning or final training.
 
-Manuscript and figure revisions do not trigger new training runs. The selected
-IIUM configuration is an alias of the baseline, not an independent replication.
-Consult the audit report for verification limits.
+See [implementation/README.md](implementation/README.md) for setup,
+configuration freeze, training, evaluation, Grad-CAM, and output locations.
 
-## Dataset
+## Repository layout
 
-The thesis dataset contains **1,573 radiographs from adults aged ≥18.0 years**:
-313 from FKG UB and 1,260 from IIUM. Models are trained separately for each
-source, not on a combined dataset.
+```text
+implementation/
+  configs/                 YAML templates; local server settings are ignored
+  scripts/                 uv setup and dataset-download/smoke-test entry points
+  src/opg/                 Model, data loaders, training, evaluation, Grad-CAM
+  tests/                   Configuration, component, synthetic pipeline tests
+  pyproject.toml           Package metadata and opg CLI
+  requirements-cpu-verified.txt
+docs/project/assets/adult_split_20260929/
+                           Frozen split and Grad-CAM selection manifests
+```
 
-Local VPS dataset copies were removed on November 21, 2026, at the researcher's
-request, after **all 39,620 backup files on Google Drive were checked and matched**.
-All dataset versions and splits are archived at
-**My Drive → all about skripsi → data/**. The Drive copies were not deleted.
-Frozen split manifests remain in the repository; do not regenerate the splits
-without a new experimental protocol.
+The small manifest directory keeps its historical path because existing YAML
+and seed utilities depend on it. It contains training inputs, not thesis
+chapters. The Python model/training implementation, configuration values, and
+CSV/JSON manifest bytes were not changed during this branch cleanup.
 
-See [DATASET_SKRIPSI_FINAL.md](docs/project/DATASET_SKRIPSI_FINAL.md)
-for the private release and final dataset provenance. Restore the dataset
-before running stages that require images. The experiment archive received
-from the server does not include trained model checkpoint binaries.
+## Dataset and protocol
 
-## Archives and Privacy
+The frozen dataset contains **1,573 radiographs from adults aged ≥18.0 years**:
+313 from FKG UB and 1,260 from IIUM. Images are downloaded separately into
+`dataset_filtered_final/`, never committed. Bootstrap pins private dataset
+`tonimurfid/dental-panoramic-adult-qc-frozen-v1` to revision
+`06aef139164433fbb7b1005cab53bb1b126725c2`.
 
-- Previous proposals, templates, and Word outputs: [docs/proposal/](docs/proposal/).
-- References: [docs/references/](docs/references/).
-- Plans and working notes: [docs/project/](docs/project/).
-- Worked numerical examples and analysis assets: [docs/project/assets/](docs/project/assets/).
-- Local reports: [docs/reports/](docs/reports/README.md).
+| Scenario | Training source | Test source |
+| --- | --- | --- |
+| E1 | FKG UB | FKG UB |
+| E2 | FKG UB | IIUM |
+| E3 | IIUM | IIUM |
+| E4 | IIUM | FKG UB |
 
-Radiographs, private ZIP bundles, raw form responses, and sensitive metadata
-remain in local or private storage and are excluded from commits. Some draft
-image links require local assets; a GitHub checkout alone is not a complete
-publication package. Never commit tokens, OAuth credentials, or personal
-identifiers. Permission to use or publish data is separate from technical
-dataset freezing.
+There is no combined-source training experiment. Each source uses only its own
+training/validation subsets for development. The frozen group-constrained,
+source/label-stratified split is shared across configurations and seeds; test
+data are not used for tuning. Labels are `female=0`, `male=1`; the classification
+threshold is `0.5`. Search uses seed `8128`; final seeds are `1103`, `2207`,
+and `3301`. Baseline/selected slots can alias the same run when settings match.
+
+## Tests
+
+After environment setup, run from the repository root:
+
+```bash
+implementation/.venv/bin/python -m unittest discover -s implementation/tests -v
+```
+
+Default tests use synthetic data and committed manifests; no clinical images,
+GPU training, or dataset download is needed. Real-release audits are opt-in.
+
+## Archive and privacy
+
+To access manuscripts, spreadsheets, research reports, dataset-preparation
+scripts, and Google Form tools, use a separate checkout:
+
+```bash
+git clone --branch backup/thesis-2026-12-02 --single-branch \
+  git@github.com:tonimurfid/skripsi.git skripsi-thesis-backup
+```
+
+The backup branch preserves tracked files and their history, not ignored local
+datasets, checkpoints, or private reviewer exports. Existing ignored files in
+the researcher's checkout were not deleted. Dataset archives are managed
+separately. Credentials, clinical images, generated overlays, and identifiable
+reviewer responses must remain outside Git.
+
+The YAML retains the archived proposal's optional path/hash for provenance;
+the PDF is intentionally absent on `main`. Its absence is reported as
+`proposal_pdf_verified: false`, not successful PDF verification, and does not
+bypass dataset checks. Do not upgrade packages, alter code, or change settings
+during a frozen study. Use its matching historical revision when reproducing
+archived runs.
